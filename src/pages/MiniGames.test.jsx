@@ -7,7 +7,7 @@ const mock=vi.hoisted(()=>({api:vi.fn()}))
 vi.mock('../lib/api',()=>({api:mock.api,jsonBody:value=>({body:JSON.stringify(value)})}))
 vi.mock('../lib/resourcePolicy',()=>({startReadPolling:read=>{void read();const stop=()=>{};stop.refresh=read;return stop}}))
 vi.mock('../components/Modal',()=>({default:({open,title,children})=>open?<div role="dialog" aria-label={title}>{children}</div>:null}))
-vi.mock('./IslandArt',()=>({default:({onPlot})=><button disabled={!onPlot} onClick={()=>onPlot?.(1)}>Decorate plot 2</button>,Decoration:()=>null}))
+vi.mock('./IslandArt.jsx',()=>({default:({onPlot})=><button disabled={!onPlot} onClick={()=>onPlot?.(1)}>Decorate plot 2</button>,Decoration:()=>null}))
 const fresh=()=>({revision:0,flags:{mini_games:true,island:true,rewards:true,achievements:true},opted_in:false,progress:null,catalog:{bench:{name:'Seaside bench',cost:35,level:1}},tasks:[],achievements:[]})
 const joined=()=>({...fresh(),revision:1,opted_in:true,progress:{coins:100,xp:0,level:1,inventory:{},placements:{}},tasks:[{id:'budget',name:'Review a personal budget',route:'/budgets',claimed:false,eligible:true,coins:15,xp:15}],achievements:[{id:'welcome',name:'Island resident',earned:true,detail:'Start your island journey'}]})
 let state

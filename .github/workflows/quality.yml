@@ -124,6 +124,19 @@ jobs:
       - run: npm run release:check
       - run: node scripts/verify-service-worker.mjs
       - run: python -m pytest tests -q
+  windows-web-build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/verify-service-worker.mjs
+      - run: npm run budget:client
   android-jvm:
     runs-on: ubuntu-latest
     timeout-minutes: 20

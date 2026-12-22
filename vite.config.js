@@ -23,7 +23,9 @@ const offlineShell = () => {
     folder = resolve(config.root, config.build.outDir)
     publicDir = config.publicDir
   },
-  async closeBundle() {
+  // Only run after a successful output write. closeBundle also runs on failed
+  // builds and can mask the original failure with a missing manifest error.
+  writeBundle: { order: 'post', sequential: true, async handler() {
     const files = (await shellFiles(folder)).sort()
     const manifest = JSON.parse(await readFile(resolve(folder, '.vite/manifest.json'), 'utf8'))
     const onDemand = file => file.startsWith('assets/') || file.startsWith('themes/')
@@ -73,7 +75,7 @@ self.addEventListener('fetch', event => {
     await writeFile(resolve(folder, 'budgetly-push-sw.js'), `${pushScript}\n${script}`)
     // Older installed web bundles still register this URL. Preserve both handlers.
     await writeFile(resolve(folder, 'sw.js'), "importScripts('/budgetly-push-sw.js');\n")
-  },
+  } },
   }
 }
 

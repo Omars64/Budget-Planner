@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import Modal from '../components/Modal'
 import { api, jsonBody } from '../lib/api'
 import { startReadPolling } from '../lib/resourcePolicy'
-import IslandArt, { Decoration } from './IslandArt'
+import IslandArt, { Decoration } from './IslandArt.jsx'
 import './MiniGames.css'
 
 const available=(state,key)=>Boolean(state?.flags.mini_games && state.flags[key])
