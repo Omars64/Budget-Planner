@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { drawDecoration, drawIsland, plotPoints } from './islandArt'
+import { drawDecoration, drawIsland, plotPoints } from './islandGeometry.js'
 
 export function Decoration({item}) {
   const canvas=useRef(null)
