@@ -7,6 +7,7 @@ import { useApp } from '../App'
 import Modal from '../components/Modal'
 import OperationsPanel from '../components/OperationsPanel'
 import ResourcePolicyPanel from '../components/ResourcePolicyPanel'
+import ExploreSettings from '../components/ExploreSettings'
 import EmptyState from '../components/EmptyState'
 import SettingsSection from '../components/SettingsSection'
 import SettingsWorkspace from '../components/SettingsWorkspace'
@@ -23,6 +24,7 @@ const freshCategory = () => ({ name: '', kind: 'expense', icon: 'circle', color:
 const sections = [
   { id:'health', title:'Service health', description:'Scheduler, backups and service checks', icon:Activity },
   { id:'database', title:'Database usage', description:'Resource controls and usage history', icon:Database },
+  { id:'explore', title:'Explore', description:'Mini games and virtual reward availability', icon:Activity },
   { id:'assistant', title:'Ask Budgetly', description:'AI availability and usage limits', icon:MessageSquare },
   { id:'users', title:'User management', description:'Accounts, roles and sign-in history', icon:Users },
   { id:'announcements', title:'Send message', description:'Send an announcement in Budgetly', icon:Send },
@@ -100,6 +102,7 @@ export default function Admin() {
   return <div className="admin-settings"><SettingsWorkspace admin sections={sections}>
     <SettingsSection title="Service health" settingsId="health"><OperationsPanel standalone={false}/></SettingsSection>
     <SettingsSection title="Database usage" settingsId="database"><ResourcePolicyPanel/></SettingsSection>
+    <SettingsSection title="Explore" settingsId="explore"><ExploreSettings/></SettingsSection>
     <SettingsSection title="Ask Budgetly" settingsId="assistant"><AssistantSettings/></SettingsSection>
     <SettingsSection title="Send message" settingsId="announcements"><AdminAnnouncements/></SettingsSection>
     <SettingsSection title="User management" settingsId="users">

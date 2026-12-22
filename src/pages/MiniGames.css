@@ -1,0 +1,40 @@
+.mini-games{max-width:1050px;margin-inline:auto;width:100%;--mini-panel:var(--surface,#292331)}
+.mini-intro,.mini-heading,.mini-world-top,.mini-world-bottom,.mini-row,.mini-actions{display:flex;align-items:center;gap:10px}
+.mini-intro,.mini-world-top,.mini-world-bottom{justify-content:space-between}
+.mini-intro h2,.mini-heading h2,.mini-heading h3,.mini-world h2,.mini-world p,.mini-intro p{margin:0}
+.mini-heading .icon-button{flex:none;margin-inline-start:auto;min-width:40px;min-height:40px}
+.mini-intro p{margin-top:4px}
+.mini-world{background:#202f38;overflow:hidden;border-radius:22px;border:1px solid #698e8466;color:#f8eada}
+.mini-world-top{background:#233b40;padding:20px 24px;align-items:flex-start}
+.mini-world-top h2{font-size:clamp(25px,4vw,42px);letter-spacing:-.04em;margin:4px 0}
+.mini-world-top p{color:#c5e3d8;font-size:14px}
+.mini-kicker{color:#b7d1a6;letter-spacing:.14em;font-size:11px;font-weight:700}
+.island-art{position:relative;width:100%;aspect-ratio:900/560;background:#6aada8;overflow:hidden}
+.island-art>canvas{width:100%;height:100%;display:block}
+.island-plot{position:absolute;transform:translate(-50%,-55%);width:10%;height:9%;padding:0;border:1px dashed #eef6d9ab;border-radius:50%;background:#355c4a55;color:#fff7e3;font-size:clamp(16px,3.2vw,28px);line-height:1;font-weight:600;touch-action:manipulation;cursor:pointer}
+.island-plot.occupied{transform:translate(-50%,-92%);height:15%;background:transparent;border-color:transparent}
+.island-plot:hover,.island-plot:focus-visible{border:2px solid #fff1b1;outline:none;background:#d1eab32b}
+.mini-world-bottom{background:#233b40;padding:14px 20px;flex-wrap:wrap;color:#d2e6da;font-size:13px}
+.mini-unavailable{color:#f8cfad;background:#493a3d;border-radius:22px;padding:6px 10px;display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}
+.mini-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mini-panel{border:1px solid var(--line);background:var(--panel-solid,var(--surface,#2d2536));padding:18px;border-radius:18px;min-width:0}
+.mini-panel>strong{display:block;font-size:clamp(20px,3vw,30px);margin:8px 0;font-variant-numeric:tabular-nums}
+.mini-panel small,.mini-item small,.mini-row small{display:block;color:var(--muted);margin:4px 0;font-size:12px}
+.mini-panel .mini-heading>svg{color:var(--accent-text,var(--accent));flex-shrink:0}
+.mini-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px}
+.mini-tabs button{white-space:nowrap;border-radius:24px;padding:10px 15px;border:1px solid var(--line);background:var(--panel-solid,var(--surface,#2d2536));color:var(--text);cursor:pointer}
+.mini-tabs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent;font-weight:700}
+.mini-shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:10px}
+.mini-item{display:flex;flex-direction:column;align-items:flex-start;min-width:0;border:1px solid var(--line);border-radius:15px;padding:12px}
+.mini-item .island-decoration{width:100%;max-height:112px;object-fit:contain;background:#7eb8a324;border-radius:10px;margin-bottom:10px}
+.mini-item h4{margin:0;font-size:14px}
+.mini-item .button{margin-top:auto;width:100%}
+.mini-row{padding:13px 0;border-top:1px solid var(--line);justify-content:space-between;flex-wrap:wrap}
+.mini-row>div:first-of-type{flex:1;min-width:100px}
+.mini-row .island-decoration{width:62px;height:62px;background:#7eb8a324;border-radius:10px;flex:none}
+.mini-complete{font-size:12px;font-weight:700;color:var(--positive,#7dbd9b)}
+.mini-medal{width:42px;height:42px;background:#9d9d9d22;border-radius:14px;display:grid;place-items:center;color:var(--muted)}
+.mini-medal.earned{color:#cc9f4f;background:#cc9f4f25}
+.mini-picker{display:flex;flex-direction:column;gap:2px}
+@media(max-width:600px){.mini-world-top,.mini-world-bottom{padding:14px}.mini-panel{padding:12px}.mini-stat-grid{gap:8px}.mini-stat-grid h3{font-size:13px}.mini-stat-grid .mini-heading{gap:5px;flex-wrap:wrap}.mini-stat-grid .icon-button{min-width:32px;min-height:32px}.mini-shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mini-row .mini-actions{margin-left:auto}.mini-unavailable{white-space:normal}.island-plot{min-width:29px;min-height:32px}}
+@media(prefers-reduced-motion:reduce){.mini-games *{scroll-behavior:auto}}

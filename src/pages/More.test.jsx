@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import More from './More'
 
 const mocks = vi.hoisted(() => ({ app: {}, requestSignIn: vi.fn() }))
+vi.mock('../lib/api',()=>({api:vi.fn().mockResolvedValue({available:true})}))
+vi.mock('../lib/resourcePolicy',()=>({startReadPolling:()=>()=>{}}))
 vi.mock('../App', () => ({ useApp: () => mocks.app }))
 vi.mock('../lib/workspacePreferences', () => ({ useWorkspacePreferences: () => [{ navOrder: [] }] }))
 beforeEach(() => { mocks.requestSignIn.mockReset(); mocks.app = {user:{id:1,role:'user'}, settings:{}, requestSignIn:mocks.requestSignIn} })
@@ -16,6 +18,7 @@ it('keeps all existing tools available with their real routes', () => {
   expect(screen.getByRole('link', {name:/Settings/})).toHaveAttribute('href','/settings')
   expect(screen.getByRole('link', {name:/Spaces/})).toHaveAttribute('href','/spaces')
   expect(screen.getByRole('link', {name:/Debt Management/})).toHaveAttribute('href','/debt-management')
+  expect(screen.getByRole('link', {name:/Mini games/})).toHaveAttribute('href','/mini-games')
 })
 
 it('keeps sign out as the final More action', () => {
@@ -39,5 +42,6 @@ it('hides Personal-only AI in Spaces and exposes admin controls only to admins',
   render(<MemoryRouter><More/></MemoryRouter>)
   expect(screen.queryByRole('link', {name:/Ask Budgetly/})).not.toBeInTheDocument()
   expect(screen.queryByRole('link', {name:/Debt Management/})).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', {name:/Mini games/})).not.toBeInTheDocument()
   expect(screen.getByRole('link', {name:/Admin controls/})).toHaveAttribute('href','/admin')
 })
