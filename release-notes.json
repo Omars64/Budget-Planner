@@ -1,4 +1,10 @@
 {
+  "6.27.0": [
+    {"title":"Savings Island","detail":"Open More → Explore → Mini games to opt in and decorate a personal island using virtual coins. The feature becomes available when enabled by an administrator."},
+    {"title":"Small financial habits","detail":"Earn virtual coins and XP from daily record keeping, budget reviews and goal contributions. Achievements celebrate progress without penalties or real-money rewards."},
+    {"title":"Explore administration","detail":"Admins can control Mini games, Savings Island, virtual rewards and achievements independently. Unavailable features retain their saved progress."},
+    {"title":"Cleaner After Hours","detail":"Station messages and help are behind an information button. District artwork, radio and money review actions remain immediately accessible."}
+  ],
   "6.26.2": [
     {"title":"Transactions header","detail":"The header and notification controls scroll with the page and stay clear of ledger records."},
     {"title":"Four category icons","detail":"Bills, Lunch, Snacks, and Lending money have distinct icons wherever categories are shown."},

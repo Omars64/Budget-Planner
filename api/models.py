@@ -469,3 +469,21 @@ class BankMerchantMemory(Base):
     kind = Column(String(20), nullable=False)
     description = Column(String(160), nullable=False)
     category_id = Column(Integer, ForeignKey('categories.id', ondelete='SET NULL'))
+
+
+class ExploreConfig(Base):
+    """Installation-wide mini-game availability, independent from financial settings."""
+    __tablename__ = 'explore_config'
+    id = Column(Integer, primary_key=True)
+    revision = Column(Integer, nullable=False)
+    flags = Column(JSON, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=utc_now)
+
+
+class ExploreProfile(Base):
+    """Private, optional virtual progress. Never contains wallet amounts or identifiers."""
+    __tablename__ = 'explore_profiles'
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    revision = Column(Integer, nullable=False)
+    progress = Column(JSON, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=utc_now)

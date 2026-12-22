@@ -33,6 +33,7 @@ const Upcoming = lazy(() => import('./pages/Upcoming'))
 const Planner = lazy(() => import('./pages/Planner'))
 const Attention = lazy(() => import('./pages/Attention'))
 const AfterHours = lazy(() => import('./pages/AfterHours'))
+const MiniGames = lazy(() => import('./pages/MiniGames'))
 const SpendingMap = lazy(() => import('./pages/SpendingMap'))
 const More = lazy(() => import('./pages/More'))
 const Spaces = lazy(() => import('./pages/Spaces'))
@@ -514,6 +515,7 @@ export default function App() {
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/goals" element={<GoalsDebts />} />
         <Route path="/debt-management/*" element={activeSpace ? <Navigate to="/" replace/> : <DebtWorkspace/>} />
+        <Route path="/mini-games" element={activeSpace || isGuest ? <Navigate to="/more" replace/> : <MiniGames key={session.user?.id}/>}/>
         <Route path="/after-hours" element={activeSpace || isGuest ? <Navigate to="/more" replace/> : <AfterHours key={session.user?.id}/>}/>
         <Route path="/spending-map" element={isGuest ? <Navigate to="/more" replace/> : <SpendingMap key={String(session.user?.id)+':'+(activeSpace?.id || 'personal')}/>}/>
         <Route path="/more" element={<More />} />
