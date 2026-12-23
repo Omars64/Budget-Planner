@@ -7,14 +7,22 @@
 .mini-world{background:#202f38;overflow:hidden;border-radius:22px;border:1px solid #698e8466;color:#f8eada}
 .mini-world-top{background:#233b40;padding:20px 24px;align-items:flex-start}
 .mini-world-top h2{font-size:clamp(25px,4vw,42px);letter-spacing:-.04em;margin:4px 0}
+.mini-games .mini-world-top h2{color:#f8eada}
 .mini-world-top p{color:#c5e3d8;font-size:14px}
 .mini-kicker{color:#b7d1a6;letter-spacing:.14em;font-size:11px;font-weight:700}
 .island-art{position:relative;width:100%;aspect-ratio:900/560;background:#6aada8;overflow:hidden}
 .island-art>canvas{width:100%;height:100%;display:block}
+.island-art[hidden]{display:none}
+.island-plot-list{display:none;padding:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#233b40}
+.island-plot-list.canvas-unavailable{display:grid}
+.island-plot-list button{min-height:44px;white-space:normal;color:#f8eada;border-color:#698e84;font-size:12px}
+.island-fallback{padding:12px}
+@media(max-width:360px){.island-plot{display:none}.island-plot-list{display:grid}}
 .island-plot{position:absolute;transform:translate(-50%,-55%);width:10%;height:9%;padding:0;border:1px dashed #eef6d9ab;border-radius:50%;background:#355c4a55;color:#fff7e3;font-size:clamp(16px,3.2vw,28px);line-height:1;font-weight:600;touch-action:manipulation;cursor:pointer}
 .island-plot.occupied{transform:translate(-50%,-92%);height:15%;background:transparent;border-color:transparent}
 .island-plot:hover,.island-plot:focus-visible{border:2px solid #fff1b1;outline:none;background:#d1eab32b}
 .mini-world-bottom{background:#233b40;padding:14px 20px;flex-wrap:wrap;color:#d2e6da;font-size:13px}
+.mini-games .mini-world-bottom .button.ghost,.mini-games .island-plot-list .button{color:#f8eada;border-color:#698e84}
 .mini-unavailable{color:#f8cfad;background:#493a3d;border-radius:22px;padding:6px 10px;display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}
 .mini-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mini-panel{border:1px solid var(--line);background:var(--panel-solid,var(--surface,#2d2536));padding:18px;border-radius:18px;min-width:0}

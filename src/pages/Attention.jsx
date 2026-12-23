@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import EmptyState from '../components/EmptyState'
+import SettingsHelp from '../components/SettingsHelp'
 import { useApp } from '../App'
 import { attentionKeys, markNotificationsSeen } from '../lib/notificationReads'
 
@@ -39,7 +40,7 @@ export default function Attention() {
 
   return <div className="attention-page stack gap-20">
     <section className="section-intro glass attention-intro">
-      <div><p className="eyebrow">Your next best actions</p><h2>Attention</h2><p className="muted">A quiet list of things worth checking, so nothing important gets lost.</p></div>
+      <SettingsHelp title="About Attention"><p>Overdue plans, budget pressure, and upcoming goals or debt dates appear here when they need a closer look.</p></SettingsHelp>
       <button className="button ghost" onClick={() => void load()} disabled={loading} aria-label="Refresh attention list" title="Refresh attention list"><RefreshCw size={17} className={loading ? 'spin' : ''}/><span>Refresh</span></button>
     </section>
     {error && <div className="form-error" role="alert">{error}<button className="button ghost small" onClick={() => void load()}>Retry</button></div>}

@@ -10,11 +10,13 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from .account_security import audit, confirmed
 from .auth_dependency import current_user, admin_user
 from .database import get_db
-from .models import Budget, ExploreConfig, ExploreProfile, Goal, Transaction, Wallet, utc_now
+from .models import Budget, ExploreConfig, ExploreEvent, ExploreProfile, Goal, Transaction, Wallet, utc_now
+from .ledger_accounting import personal_wallet_ids
 from .timekeeping import KUWAIT
 
 router = APIRouter(tags=['Explore'])
-DEFAULT_FLAGS = {'mini_games': False, 'island': True, 'rewards': True, 'achievements': True}
+DEFAULT_FLAGS = {'mini_games': False, 'island': True, 'rewards': True, 'achievements': True,
+                 'wrapped': False, 'events': False}
 CATALOG = {
     'palm': {'name': 'Coconut palm', 'cost': 25, 'level': 1},
     'bench': {'name': 'Seaside bench', 'cost': 35, 'level': 1},
@@ -25,6 +27,11 @@ CATALOG = {
     'gazebo': {'name': 'Seabreeze pavilion', 'cost': 80, 'level': 3},
     'lighthouse': {'name': 'Island lighthouse', 'cost': 100, 'level': 3},
 }
+ORIGINAL_CATALOG = frozenset(CATALOG)
+CATALOG.update({
+    'festival': {'name': 'Festival lights', 'cost': 0, 'level': 1, 'event_only': True},
+    'study': {'name': 'Reading nook', 'cost': 0, 'level': 1, 'event_only': True},
+})
 TASKS = {
     'transaction': {'name': 'Record a transaction', 'coins': 10, 'xp': 10, 'route': '/transactions'},
     'budget': {'name': 'Review a personal budget', 'coins': 15, 'xp': 15, 'route': '/budgets'},
@@ -38,7 +45,23 @@ def day_key():
 
 def fresh():
     return {'opted_in': False, 'coins': 100, 'xp': 0, 'claims': {}, 'earned': 0,
-            'placements': {'0': 'palm', '6': 'flowers'}, 'inventory': {'palm': 1, 'flowers': 1}}
+            'placements': {'0': 'palm', '6': 'flowers'}, 'inventory': {'palm': 1, 'flowers': 1},
+            'joined_once': False, 'event_progress': {}}
+
+
+def profile_progress(row):
+    if not row:
+        return fresh()
+    progress = deepcopy(row.progress)
+    progress.setdefault('joined_once', True)
+    progress.setdefault('event_progress', {})
+    return progress
+
+
+def personal_user(request: Request, user=Depends(current_user)):
+    if request.query_params.get('space_id', 'personal') != 'personal':
+        raise HTTPException(403, 'Open Explore from Personal.')
+    return user
 
 
 def insert(db, model, values):
@@ -51,7 +74,7 @@ def config(db, lock=False):
     if lock:
         query = query.with_for_update(read=True)
     row = query.first()
-    return (row.revision, {**DEFAULT_FLAGS, **row.flags}) if row else (0, dict(DEFAULT_FLAGS))
+    return (row.revision, {key: row.flags.get(key, default) for key, default in DEFAULT_FLAGS.items()}) if row else (0, dict(DEFAULT_FLAGS))
 
 
 def active(flags, key):
@@ -64,11 +87,11 @@ def level(progress):
 
 def achievements(progress):
     return [
-        {'id': 'welcome', 'name': 'Island resident', 'detail': 'Start your island journey', 'earned': progress['opted_in'] or progress['earned'] > 0},
+        {'id': 'welcome', 'name': 'Island resident', 'detail': 'Start your island journey', 'earned': progress.get('joined_once', progress['opted_in'])},
         {'id': 'first_habit', 'name': 'First steps', 'detail': 'Claim your first daily habit', 'earned': progress['earned'] >= 1},
         {'id': 'builder', 'name': 'Coastal builder', 'detail': 'Own at least five decorations', 'earned': sum(progress['inventory'].values()) >= 5},
         {'id': 'steady', 'name': 'Steady progress', 'detail': 'Reach 100 XP', 'earned': progress['xp'] >= 100},
-        {'id': 'collector', 'name': 'Island collector', 'detail': 'Own all eight types of decorations', 'earned': len(progress['inventory']) == len(CATALOG)},
+        {'id': 'collector', 'name': 'Island collector', 'detail': 'Own all eight original decoration types', 'earned': all(progress['inventory'].get(item, 0) > 0 for item in ORIGINAL_CATALOG)},
     ]
 
 
@@ -78,7 +101,7 @@ def eligible(db, user_id, task, day):
         # Recorded ledger activity only, never amount or category. No reward for spending more.
         utc_start = start - timedelta(hours=3)
         return db.query(Transaction.id).join(Wallet, Transaction.wallet_id == Wallet.id).filter(
-            Transaction.user_id == user_id, Wallet.user_id == user_id, Wallet.space_id.is_(None),
+            Transaction.user_id == user_id, Wallet.id.in_(personal_wallet_ids(db, user_id)), Wallet.space_id.is_(None),
             Transaction.created_at >= utc_start, Transaction.created_at < utc_start + timedelta(days=1),
             Transaction.is_opening_balance.is_(False),
         ).first() is not None
@@ -103,11 +126,11 @@ def snapshot(db, user, flags=None, row=None):
         _, flags = config(db)
     if row is None:
         row = db.get(ExploreProfile, user.id)
-    progress = deepcopy(row.progress) if row else fresh()
+    progress = profile_progress(row)
     opted = progress['opted_in']
     # Do not expose progress on a disabled route; opting out never deletes it.
     result = {'flags': flags, 'opted_in': opted, 'revision': row.revision if row else 0,
-              'day': day_key(), 'catalog': CATALOG if active(flags, 'island') else {},
+              'day': day_key(), 'catalog': {key: item for key, item in CATALOG.items() if not item.get('event_only') or progress['inventory'].get(key)} if active(flags, 'island') else {},
               'progress': None, 'tasks': [], 'achievements': []}
     if opted and flags['mini_games']:
         result['progress'] = {k: progress[k] for k in ('coins', 'xp', 'placements', 'inventory')}
@@ -127,6 +150,8 @@ class Flags(BaseModel):
     island: StrictBool
     rewards: StrictBool
     achievements: StrictBool
+    wrapped: StrictBool = False
+    events: StrictBool = False
 
 
 class ConfigUpdate(BaseModel):
@@ -140,18 +165,29 @@ class Action(BaseModel):
     revision: int = Field(ge=0, strict=True)
     action: Literal['join', 'pause', 'claim', 'buy', 'place', 'buy_place', 'remove']
     slot: int | None = Field(None, ge=0, le=8, strict=True)
-    item: Literal['palm', 'bench', 'flowers', 'lantern', 'cottage', 'fountain', 'gazebo', 'lighthouse'] | None = None
+    item: str | None = Field(None, max_length=40)
     task: Literal['transaction', 'budget', 'goal'] | None = None
 
 
 @router.get('/api/explore/availability')
-def availability(user=Depends(current_user), db=Depends(get_db)):
+def availability(details: bool = False, user=Depends(personal_user), db=Depends(get_db)):
     _, flags = config(db)
-    return {'available': flags['mini_games'] and any(flags[key] for key in ('island', 'rewards', 'achievements'))}
+    result = {'available': flags['mini_games'] and any(flags[key] for key in ('island', 'rewards', 'achievements'))}
+    if details:
+        result.update(wrapped=active(flags, 'wrapped'), events=active(flags, 'events'))
+        progress = profile_progress(db.get(ExploreProfile, user.id))
+        if result['available'] and progress['opted_in']:
+            result['level'] = level(progress)
+        if result['events']:
+            now = utc_now()
+            events = db.query(ExploreEvent).filter_by(enabled=True, archived=False).filter(ExploreEvent.ends_at > now)
+            result['active_events'] = events.filter(ExploreEvent.starts_at <= now).count()
+            result['upcoming_events'] = events.filter(ExploreEvent.starts_at > now).count()
+    return result
 
 
 @router.get('/api/explore')
-def explore(user=Depends(current_user), db=Depends(get_db)):
+def explore(user=Depends(personal_user), db=Depends(get_db)):
     return snapshot(db, user)
 
 
@@ -168,7 +204,7 @@ def put_flags(payload: ConfigUpdate, request: Request, user=Depends(admin_user),
     revision, before = config(db)
     if payload.revision != revision:
         raise HTTPException(409, 'Feature settings changed. Refresh before saving.')
-    after = payload.flags.model_dump()
+    after = {**before, **payload.flags.model_dump(exclude_unset=True)}
     changes = [f'{key}={after[key]}' for key in after if before[key] != after[key]]
     if changes:
         changed = db.execute(update(ExploreConfig).where(ExploreConfig.id == 1, ExploreConfig.revision == revision)
@@ -181,7 +217,7 @@ def put_flags(payload: ConfigUpdate, request: Request, user=Depends(admin_user),
 
 
 @router.post('/api/explore/action')
-def act(payload: Action, user=Depends(current_user), db=Depends(get_db)):
+def act(payload: Action, user=Depends(personal_user), db=Depends(get_db)):
     # A shared DB policy lock prevents admin changes racing an already-started mutation
     # on Postgres. The optimistic profile revision prevents simultaneous double spending.
     _, flags = config(db, lock=True)
@@ -193,12 +229,15 @@ def act(payload: Action, user=Depends(current_user), db=Depends(get_db)):
     row = db.get(ExploreProfile, user.id)
     if row.revision != payload.revision:
         raise HTTPException(409, 'Your island changed on another device. Refresh and try again.')
-    p = deepcopy(row.progress)
+    p = profile_progress(row)
     action = payload.action
     if action == 'join':
         p['opted_in'] = True
+        p['joined_once'] = True
     elif action == 'pause':
         p['opted_in'] = False
+        for enrollment in p['event_progress'].values():
+            enrollment['joined'] = False
     elif not p['opted_in']:
         raise HTTPException(403, 'Join Mini games first.')
     elif action == 'claim':
@@ -230,7 +269,7 @@ def act(payload: Action, user=Depends(current_user), db=Depends(get_db)):
                 if not active(flags, 'rewards'):
                     raise HTTPException(403, 'Virtual rewards are unavailable.')
                 entry = CATALOG[item]
-                if level(p) < entry['level'] or p['coins'] < entry['cost'] or sum(p['inventory'].values()) >= 100:
+                if entry.get('event_only') or level(p) < entry['level'] or p['coins'] < entry['cost'] or sum(p['inventory'].values()) >= 100:
                     raise HTTPException(422, 'This item is locked, inventory is full, or you need more virtual coins.')
                 p['coins'] -= entry['cost']
                 p['inventory'][item] = p['inventory'].get(item, 0) + 1

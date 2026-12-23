@@ -34,6 +34,8 @@ const Planner = lazy(() => import('./pages/Planner'))
 const Attention = lazy(() => import('./pages/Attention'))
 const AfterHours = lazy(() => import('./pages/AfterHours'))
 const MiniGames = lazy(() => import('./pages/MiniGames'))
+const MoneyWrapped = lazy(() => import('./pages/MoneyWrapped'))
+const SeasonalEvents = lazy(() => import('./pages/SeasonalEvents'))
 const SpendingMap = lazy(() => import('./pages/SpendingMap'))
 const More = lazy(() => import('./pages/More'))
 const Spaces = lazy(() => import('./pages/Spaces'))
@@ -224,7 +226,11 @@ export function LoginScreen({ onLogin, onGuest, returningGuest = false, initialM
 }
 
 function StartupScreen({ label }) {
-  return <div className="app-loading" role="status" aria-label={label}><span className="startup-ring" aria-hidden="true"/></div>
+  return <div className="app-loading" role="status" aria-label="Loading Budgetly"><div className="startup-content">
+    <span className="startup-ring" aria-hidden="true"/>
+    <strong>{label}…</strong>
+    <span>Making a little room for big plans.</span>
+  </div></div>
 }
 
 const expiredSessionKey = 'budgetly:session-ended'
@@ -380,6 +386,7 @@ export default function App() {
     auth.clear()
     rememberSpaceSelection(session.user?.id, null)
     setAppearance({ profile_image: '', wallpaper_image: '' })
+    setSettings(current => ({ ...current, support_popup_enabled: undefined }))
     setSession({ loading: false, user: null })
     setSignoutRequested(false)
     setImportGuest(false)
@@ -469,6 +476,7 @@ export default function App() {
     setApiSpace(null); rememberSpaceSelection(user.id, null)
     setGuestActive(false); setGuestSigningIn(false)
     setOfflineUser(user.id)
+    setSettings(current => ({ ...current, support_popup_enabled: undefined }))
     await loadSettings()
     if (auth.token !== token || auth.expired) return
     localStorage.removeItem(expiredSessionKey)
@@ -491,9 +499,9 @@ export default function App() {
     bankInboxCount, bankInboxLatestId, refreshKey, refresh, notify, confirm, reloadSettings: loadSettings, reloadAppearance: loadAppearance, reloadUser, isGuest, requestSignIn, lock: isGuest ? () => setGuestSigningIn(true) : signOut,
   }), [session.user, settings, viewSettings, setDeviceAppearance, iconPalette, iconFollowsPalette, setIconFollowsPalette, spaceState, activeSpace, appearance, debtSpaces, debtSpacesLoaded, debtSpacesError, reloadDebtSpaces, rememberDebtSpace, forgetDeletedDebtSpace, refreshDebtSpaces, bankInboxCount, bankInboxLatestId, refreshKey, refresh, notify, confirm, loadSettings, loadAppearance, reloadUser, signOut, isGuest, requestSignIn])
 
-  if (session.loading) return <StartupScreen label="Loading Budgetly"/>
+  if (session.loading) return <StartupScreen label="Getting your budget ready"/>
   if (!session.user || guestSigningIn) return <WelcomeScreen onGuest={enterGuest} returningGuest={isGuest} openSignIn={signInAfterExpiry} renderAuth={(mode, setWorking) => <LoginScreen initialMode={mode} embedded onBusyChange={setWorking} onLogin={completeLogin} onGuest={enterGuest} returningGuest={isGuest}/>}/>
-  if (!spaceState.spacesReady) return <StartupScreen label="Opening workspace"/>
+  if (!spaceState.spacesReady) return <StartupScreen label="Opening your workspace"/>
 
   return <AppContext.Provider value={value}>
     {!isGuest && <Experience />}
@@ -516,6 +524,8 @@ export default function App() {
         <Route path="/goals" element={<GoalsDebts />} />
         <Route path="/debt-management/*" element={activeSpace ? <Navigate to="/" replace/> : <DebtWorkspace/>} />
         <Route path="/mini-games" element={activeSpace || isGuest ? <Navigate to="/more" replace/> : <MiniGames key={session.user?.id}/>}/>
+        <Route path="/money-wrapped" element={activeSpace || isGuest ? <Navigate to="/more" replace/> : <MoneyWrapped key={session.user?.id}/>}/>
+        <Route path="/seasonal-events" element={activeSpace || isGuest ? <Navigate to="/more" replace/> : <SeasonalEvents key={session.user?.id}/>}/>
         <Route path="/after-hours" element={activeSpace || isGuest ? <Navigate to="/more" replace/> : <AfterHours key={session.user?.id}/>}/>
         <Route path="/spending-map" element={isGuest ? <Navigate to="/more" replace/> : <SpendingMap key={String(session.user?.id)+':'+(activeSpace?.id || 'personal')}/>}/>
         <Route path="/more" element={<More />} />

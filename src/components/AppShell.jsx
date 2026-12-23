@@ -113,7 +113,7 @@ export default function AppShell({ children }) {
     lastVisit.current = visit
     recordPageVisit(user?.id, location.pathname)
   }, [user?.id, location.pathname, preferences.personalizedShortcuts])
-  const pages = activeSpace ? nav.filter(([path]) => !['/ask-ai', '/workbooks', '/debt-management'].includes(path)) : nav
+  const pages = activeSpace ? nav.filter(([path]) => !['/ask-ai', '/workbooks', '/debt-management', '/mini-games', '/money-wrapped', '/seasonal-events', '/after-hours'].includes(path)) : nav
   const visibleNav = user?.role === 'admin' ? [...pages, ['/admin', 'Admin', ShieldCheck, 'Account']] : pages
   const orderedNav = [...visibleNav].sort((a,b) => { const ia=preferences.navOrder.indexOf(a[0]), ib=preferences.navOrder.indexOf(b[0]); return ia < 0 || ib < 0 ? 0 : ia-ib })
   const matchingNav = orderedNav.filter(([, label]) => label.toLowerCase().includes(navSearch.trim().toLowerCase()))
@@ -245,7 +245,7 @@ export default function AppShell({ children }) {
       </div>}
     </Modal>
     <TransactionModal open={txModal} onClose={() => setTxModal(false)} onSaved={(saved, scheduled) => { setTxModal(false); if (scheduled || isGuest || !isLedger) refresh(); notify(saved.queued ? 'Saved on this device. Will sync when connected.' : scheduled ? 'Transaction scheduled' : 'Transaction saved') }} />
-    <SupportPrompt userId={user?.id} guest={isGuest} popupEnabled={settings.support_popup_enabled !== false} suppressed={isDebt || notificationsOpen || keyboardOpen || txModal}/>
+    <SupportPrompt key={user?.id} userId={user?.id} guest={isGuest} popupEnabled={settings.support_popup_enabled === true} suppressed={isDebt || notificationsOpen || keyboardOpen || txModal}/>
     {!isGuest && <><AppTutorial request={tutorialRequest}/><Milestone/></>}
   </div>
 }

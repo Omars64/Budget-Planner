@@ -8,7 +8,7 @@ export const SPACE_COLORS = [
 ]
 
 let selected = null
-const routes = /^\/api\/(wallets|categories|transactions|budgets|goals|debts|dashboard|analytics|calendar|planned-transactions|planner|attention|notes|note-folders|ledger|shared)(\/|\?|$)/
+const routes = /^\/api\/(wallets|categories|transactions|budgets|goals|debts|dashboard|analytics|calendar|planned-transactions|planner|attention|notes|note-folders|ledger|shared|explore)(\/|\?|$)/
 
 export function setApiSpace(id) { selected = id == null ? null : Number(id) }
 export function scopedPath(path) {

@@ -28,6 +28,7 @@ export default function MiniGames() {
         if(!control.signal.aborted && !lock.current && generation.current===started){setState(result);setError('');if(!available(result,'island'))setSlot(null)}
       }catch(err){if(!control.signal.aborted && !lock.current && generation.current===started){setState(null);setError(err.message);setSlot(null)}}
     }
+    if(navigator.onLine===false)setError('Reconnect to load your island.')
     const polling=startReadPolling(refresh)
     reload.current=polling.refresh
     return ()=>{control.abort();polling();reload.current=null}
@@ -46,7 +47,7 @@ export default function MiniGames() {
   const island=available(state,'island'),rewards=available(state,'rewards'),achievements=available(state,'achievements')
   const inventory=progress?.inventory||{},placements=progress?.placements||{},catalog=state?.catalog||{}
   const count=item=>Math.max(0,(inventory[item]||0)-Object.entries(placements).filter(([i,key])=>key===item && Number(i)!==slot).length)
-  const canBuy=entry=>rewards && progress?.level>=entry.level && progress.coins>=entry.cost && Object.values(inventory).reduce((a,b)=>a+b,0)<100
+  const canBuy=entry=>!entry.event_only && rewards && progress?.level>=entry.level && progress.coins>=entry.cost && Object.values(inventory).reduce((a,b)=>a+b,0)<100
   const currentTab=tab
   const showInfo=(value)=>setInfo(value)
   return <div className="everyday-page mini-games stack gap-24">
@@ -83,7 +84,7 @@ export default function MiniGames() {
         {currentTab==='island'&&<section className="mini-panel"><div className="mini-heading"><h3>Island shop</h3><button className="icon-button" aria-label="How island decorations work" onClick={()=>showInfo('shop')}><Info size={17}/></button></div>
           {!island?<p role="status"><LockKeyhole size={16}/> Savings Island is unavailable.</p>:<div className="mini-shop">{Object.entries(catalog).map(([item,entry])=><article className="mini-item" key={item}>
             <Decoration item={item}/><h4>{entry.name}</h4><small>Owned {inventory[item]||0} · Level {entry.level}</small>
-            <button className="button ghost small" disabled={busy||!canBuy(entry)} onClick={()=>action('buy',{item})}>{!rewards?unavailable:progress.level<entry.level?`Level ${entry.level}`:`${entry.cost} coins`}</button>
+            <button className="button ghost small" disabled={busy||!canBuy(entry)} onClick={()=>action('buy',{item})}>{entry.event_only?'Seasonal reward':!rewards?unavailable:progress.level<entry.level?`Level ${entry.level}`:`${entry.cost} coins`}</button>
           </article>)}</div>}
         </section>}
         {currentTab==='habits'&&<section className="mini-panel"><div className="mini-heading"><h3>Daily habits</h3><button className="icon-button" aria-label="About daily habits" onClick={()=>showInfo('habits')}><Info size={17}/></button></div>
@@ -96,7 +97,7 @@ export default function MiniGames() {
     <Modal open={slot!==null && island&&opted} title={slot===null?'Decorate island':`Decorate plot ${slot+1}`} onClose={()=>setSlot(null)}>
       {slot!==null&&island&&opted&&<div className="mini-picker">
         {placements[slot]&&<button className="button ghost" disabled={busy} onClick={()=>action('remove',{slot})}>Return decoration to inventory</button>}
-        {Object.entries(catalog).map(([item,entry])=><article className="mini-row" key={item}><Decoration item={item}/><div><strong>{entry.name}</strong><small>{count(item)} available · Level {entry.level}</small></div>{placements[slot]===item?<span className="mini-complete">Placed</span>:count(item)>0?<button className="button primary small" disabled={busy} onClick={()=>action('place',{slot,item})}>Place</button>:<button className="button ghost small" disabled={busy||!canBuy(entry)} onClick={()=>action('buy_place',{slot,item})}><Plus size={14}/>{entry.cost}</button>}</article>)}
+        {Object.entries(catalog).map(([item,entry])=><article className="mini-row" key={item}><Decoration item={item}/><div><strong>{entry.name}</strong><small>{count(item)} available · Level {entry.level}</small></div>{placements[slot]===item?<span className="mini-complete">Placed</span>:count(item)>0?<button className="button primary small" disabled={busy} onClick={()=>action('place',{slot,item})}>Place</button>:entry.event_only?<span className="muted">In use</span>:<button className="button ghost small" disabled={busy||!canBuy(entry)} onClick={()=>action('buy_place',{slot,item})}><Plus size={14}/>{entry.cost}</button>}</article>)}
       </div>}
     </Modal>
     <Modal open={!!info} title={{games:'About Mini games',coins:'Virtual coins & XP',shop:'Decorating your island',habits:'Daily habits',achievements:'Achievements',pause:'Your participation'}[info]||'Information'} onClose={()=>setInfo('')}>
@@ -105,7 +106,7 @@ export default function MiniGames() {
       {info==='shop'&&<p>Tap a plot to place an owned decoration or buy and place one. Replacing or removing an item returns it to inventory. The turtle is your island guide, not a pet or reward you need to maintain.</p>}
       {info==='habits'&&<p>Each habit can be rewarded once per Kuwait calendar day. Record an existing transaction, review a personal budget, or record a genuine goal contribution. Amounts do not change rewards, and there is no penalty for missing a day.</p>}
       {info==='achievements'&&<p>Milestones celebrate your progress without rankings, streak penalties or pressure to spend. More milestones unlock naturally as you decorate and learn.</p>}
-      {info==='pause'&&<><p>Pause Mini games at any time. Your island and virtual progress stay saved for when you return.</p><button className="button ghost" disabled={busy} onClick={()=>{setInfo('');action('pause')}}>Pause Mini games</button></>}
+      {info==='pause'&&<><p>Pause Mini games at any time. Your island, seasonal rewards and progress stay saved. Joined events pause until you join them again.</p><button className="button ghost" disabled={busy} onClick={()=>{setInfo('');action('pause')}}>Pause Mini games</button></>}
       <button className="button primary" onClick={()=>setInfo('')}>Close</button>
     </Modal>
   </div>

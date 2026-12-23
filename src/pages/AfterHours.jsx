@@ -31,7 +31,7 @@ export default function AfterHours() {
       if(event.defaultPrevented)return
       event.preventDefault()
       const editor=frame.current?.contentDocument?.querySelector('dialog[open]')
-      if(editor){if(typeof editor.close==='function')editor.close();else{editor.removeAttribute('open');editor.dispatchEvent(new Event('close'))}}
+      if(editor){if(typeof editor.close==='function'&&!editor.classList.contains('fallback-dialog'))editor.close();else{editor.removeAttribute('open');editor.dispatchEvent(new Event('close'))}}
       else navigate('/more')
     }
     window.addEventListener('budgetly:back',back)

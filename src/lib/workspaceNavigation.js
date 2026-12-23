@@ -1,4 +1,4 @@
-import { Gamepad2, MapPinned, Radio, Sheet, BarChart3, BellDot, CalendarClock, CalendarDays, Gauge, Landmark, LayoutDashboard, ReceiptText, Target, WalletCards, CircleHelp, MessageSquare, NotebookPen, Settings, Users, Menu } from 'lucide-react'
+import { Gamepad2, Sparkles, PartyPopper, MapPinned, Radio, Sheet, BarChart3, BellDot, CalendarClock, CalendarDays, Gauge, Landmark, LayoutDashboard, ReceiptText, Target, WalletCards, CircleHelp, MessageSquare, NotebookPen, Settings, Users, Menu } from 'lucide-react'
 
 export const workspaceNavigation = [
   ['/', 'Overview', LayoutDashboard, 'Every day', 'Balances, recent activity and what needs attention'],
@@ -21,6 +21,8 @@ export const workspaceNavigation = [
   ['/feedback', 'Feedback', MessageSquare, 'Tools & support', 'Send suggestions or report a problem'],
   ['/settings', 'Settings', Settings, 'Account', 'Appearance, notifications, backup and security'],
   ['/mini-games','Mini games',Gamepad2,'Explore','Savings Island, virtual coins and achievements'],
+  ['/money-wrapped','Money Wrapped',Sparkles,'Explore','Monthly and yearly personal recaps'],
+  ['/seasonal-events','Seasonal Events',PartyPopper,'Explore','Optional seasonal financial challenges'],
   ['/after-hours','After Hours',Radio,'Explore','Miami districts, custom audio and money reviews'],
   ['/spending-map','Spending Map',MapPinned,'Explore','Monthly transactions by category and date'],
   ['/more', 'More', Menu, 'Account', 'All tools, settings and support'],

@@ -14,6 +14,13 @@
   mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
   animation: startup-spin 1s linear infinite;
 }
+.startup-content { display:grid; justify-items:center; text-align:center; gap:14px; padding:18px; color:#f8f3fa; }
+.startup-content strong { font-size:clamp(18px,5vw,24px); font-weight:650; margin-top:8px; }
+.startup-content > span:last-child { color:#bdc5ce; font-size:14px; }
+
+@supports not ((background: conic-gradient(red, blue)) and (mask: radial-gradient(black, transparent))) {
+  .startup-ring { background: none; mask: none; border: 4px solid #ffffff30; border-top-color: #fff; }
+}
 
 @keyframes startup-spin {
   to { transform: rotate(1turn); }

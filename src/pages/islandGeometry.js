@@ -73,6 +73,21 @@ export function drawDecoration(c,item,x,y,s=1){
   paint(c,p.roof,[[-10,-48],[10,-48],[12,-28],[-12,-28]])
   box(c,0,-73,13,7,12,'#ffdb9a','#6b9c91','#467971')
   diamond(c,0,-86,17,8,p.roof);paint(c,'#e38974',[[-17,-86],[0,-102],[17,-86],[0,-78]])
+ } else if(item==='festival'){
+  box(c,0,0,29,15,5,p.cream,p.wood,p.sandSide)
+  line(c,[[-25,-4],[-25,-53]],p.wood,5)
+  line(c,[[25,-4],[25,-53]],p.wood,5)
+  curved(c,p.shade,2,[-25,-53],[0,-31],[25,-53])
+  for(const [x,y] of [[-17,-47],[0,-42],[17,-47]]){
+   box(c,x,y+8,6,4,10,'#ffe4a4','#dfab67','#f3cc83')
+   diamond(c,x,y-2,7,4,p.roof)
+  }
+ } else if(item==='study'){
+  box(c,0,0,28,16,5,p.cream,p.wood,p.sandSide)
+  box(c,-2,-5,24,12,14,'#c28b60','#a97755','#e0ad7c')
+  box(c,0,-20,12,8,4,'#fce4bc','#b97d65','#e3ba88')
+  line(c,[[0,-25],[0,-19]],p.roof,2)
+  box(c,18,-5,8,6,16,'#a5c68e','#648c70','#82a878')
  }
  c.restore()
 }
@@ -111,7 +126,7 @@ export function drawIsland(c,placements){
  for(let i=0;i<34;i++){const a=i*2.4,x=450+Math.cos(a)*320,y=297+Math.sin(a)*143;ellipse(c,x,y,1.4+i%3,0.9+i%2,'rgba(176,131,87,.30)')}
  curved(c,'#d5ad7d',20,[300,365],[450,490],[600,365]);curved(c,'#f0ce99',15,[300,362],[450,475],[600,362])
  plotPoints.forEach(([x,y])=>{diamond(c,x,y,41,20,'#639b76');diamond(c,x,y-2,38,17,'#afd1a0');line(c,[[x-37,y-2],[x,y-19],[x+37,y-2]],'rgba(237,250,209,.37)',1.4)})
- Object.entries(placements).sort(([a],[b])=>plotPoints[+a][1]-plotPoints[+b][1]).forEach(([i,item])=>{
+ Object.entries(placements).filter(([i])=>plotPoints[+i]).sort(([a],[b])=>plotPoints[+a][1]-plotPoints[+b][1]).forEach(([i,item])=>{
    const [x,y]=plotPoints[+i];drawDecoration(c,item,x,y,.88)
  })
  drawGuide(c,158,330)

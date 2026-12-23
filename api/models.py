@@ -487,3 +487,15 @@ class ExploreProfile(Base):
     revision = Column(Integer, nullable=False)
     progress = Column(JSON, nullable=False)
     updated_at = Column(DateTime, nullable=False, default=utc_now)
+
+
+class ExploreEvent(Base):
+    """A scheduled occurrence of a server-defined seasonal challenge."""
+    __tablename__ = 'explore_events'
+    id = Column(String(36), primary_key=True)
+    template = Column(String(40), nullable=False)
+    starts_at = Column(DateTime, nullable=False)
+    ends_at = Column(DateTime, nullable=False)
+    enabled = Column(Boolean, nullable=False, default=False)
+    archived = Column(Boolean, nullable=False, default=False)
+    revision = Column(Integer, nullable=False, default=0)

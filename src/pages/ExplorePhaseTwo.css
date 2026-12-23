@@ -1,0 +1,27 @@
+.explore-phase{max-width:1050px;margin-inline:auto;width:100%;min-width:0}
+.explore-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.explore-controls .app-month{width:min(230px,100%);flex:1}
+.explore-segments{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.explore-segments button{background:transparent;border:0;color:var(--text);min-height:44px;border-radius:8px;padding:7px 12px}
+.explore-segments button[aria-pressed=true]{background:var(--accent-soft);font-weight:750}
+.explore-card{padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--panel-solid,var(--surface));min-width:0;display:grid;gap:12px}
+.explore-card h3,.explore-card p,.wrapped-cover p,.wrapped-cover h2{margin:0}
+.explore-card h3{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wrapped-cover,.wrapped-share{background:linear-gradient(135deg,#241b33,#853c60);color:#fff5ea;padding:clamp(24px,5vw,48px);border-radius:20px;display:grid;gap:10px;justify-items:start}
+.wrapped-cover svg,.wrapped-share svg{color:#ffba8b}
+.wrapped-cover h2{font-size:clamp(30px,6vw,58px);letter-spacing:-.04em;line-height:1.1}
+.explore-phase .wrapped-cover h2,.wrapped-share h2{color:#fff5ea}
+.wrapped-cover p,.wrapped-cover span{color:#ffdfc8}
+.explore-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:10px}
+.explore-metrics>div{min-width:0;border-radius:12px;background:var(--glass);border:1px solid var(--line);padding:13px;display:grid;gap:5px}
+.explore-metrics small,.wrapped-compare span{color:var(--muted)}
+.explore-metrics strong{font-size:clamp(17px,2.3vw,25px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrapped-compare{display:grid;gap:5px}
+.explore-category{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.explore-category>span{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}.explore-category svg{flex:none}
+.explore-category progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--accent)}
+.event-heading,.event-reward{display:flex;gap:10px;align-items:center}
+.event-heading small{color:var(--muted)}.event-symbol{display:grid;place-items:center;background:var(--accent-soft);width:48px;height:48px;border-radius:12px;flex:none}
+.event-reward{color:var(--accent-text,var(--text));font-weight:650}.event-card .button-row{flex-wrap:wrap}
+.wrapped-share p{overflow-wrap:anywhere}.event-card .mini-complete{color:var(--text);display:flex;gap:6px;align-items:center}
+@media(max-width:420px){.explore-controls .app-month{min-width:150px}.explore-card .button{min-height:44px}.explore-category{grid-template-columns:minmax(0,1fr) auto}}

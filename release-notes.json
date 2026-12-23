@@ -1,4 +1,10 @@
 {
+  "6.28.0": [
+    {"title":"Money Wrapped","detail":"Review personal spending and income, budget milestones and savings activity by month or year. Share an optional privacy-safe recap."},
+    {"title":"Seasonal Events","detail":"Join administrator-scheduled financial challenges when enabled, earn virtual rewards and collect seasonal island decorations."},
+    {"title":"After Hours player","detail":"Choose audio from the player, adjust volume and manage custom tracks and station messages."},
+    {"title":"Everyday polish","detail":"Friendlier startup messages, compact Budget and Attention help, and persisted support popup preferences."}
+  ],
   "6.27.0": [
     {"title":"Savings Island","detail":"Open More → Explore → Mini games to opt in and decorate a personal island using virtual coins. The feature becomes available when enabled by an administrator."},
     {"title":"Small financial habits","detail":"Earn virtual coins and XP from daily record keeping, budget reviews and goal contributions. Achievements celebrate progress without penalties or real-money rewards."},

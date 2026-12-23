@@ -9,7 +9,7 @@ from api.database import Base
 from api.index import ensure_note_columns
 from api.schema_migrations import apply_migrations
 
-LATEST_REVISION = 'ea630f1b2700'
+LATEST_REVISION = 'ae8a741b2900'
 
 
 def test_feedback_conversation_upgrade_keeps_existing_reply_and_status():
@@ -43,7 +43,7 @@ def test_new_and_existing_schemas_reach_baseline_without_losing_rows():
         assert 'reporting_month' in {column['name'] for column in inspect(connection).get_columns('transactions')}
         assert 'card_network' in {column['name'] for column in inspect(connection).get_columns('wallets')}
         assert 'wallet_balance_checks' in inspect(connection).get_table_names()
-        assert {'explore_config', 'explore_profiles'} <= set(inspect(connection).get_table_names())
+        assert {'explore_config', 'explore_profiles', 'explore_events'} <= set(inspect(connection).get_table_names())
         assert {'debt_spaces','debt_space_members','debt_space_alerts'} <= set(inspect(connection).get_table_names())
         assert 'reporting_month' in {column['name'] for column in inspect(connection).get_columns('budgets')}
         assert connection.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == LATEST_REVISION
