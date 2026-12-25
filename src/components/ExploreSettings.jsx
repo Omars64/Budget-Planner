@@ -6,7 +6,7 @@ import { dateInput, saveDate, showTime } from '../lib/time'
 import Modal from './Modal'
 import AppSelect from './AppSelect'
 
-const labels = {mini_games:'Mini games · master control',island:'Savings Island',rewards:'Virtual coins and XP',achievements:'Achievements',wrapped:'Money Wrapped',events:'Seasonal Events'}
+const labels = {mini_games:'Mini games · master control',island:'Savings Island',money_pet:'Money Pet',scenery:'Island time and seasons',rewards:'Virtual coins and XP',achievements:'Achievements',wrapped:'Money Wrapped',events:'Seasonal Events'}
 const freshSchedule = () => ({template:'ramadan',starts_at:'',ends_at:'',enabled:false,archived:false,revision:0})
 
 function EventSchedules(){
@@ -78,7 +78,7 @@ export default function ExploreSettings(){
     {error&&<p className="form-error" role="alert">{error}</p>}
     {!state&&!error&&<p role="status">Loading feature controls…</p>}
     {state&&<><div className="button-row"><button className="button ghost small" disabled={busy} onClick={()=>change(null,true)}>Enable all</button><button className="button ghost small" disabled={busy} onClick={()=>change(null,false)}>Disable all</button></div>
-      {Object.entries(labels).map(([key,label])=><label className="check-row" key={key}><input type="checkbox" role="switch" checked={!!state.flags[key]} disabled={busy} onChange={event=>change(key,event.target.checked)}/><span>{label}<small className="muted"> · {state.flags.mini_games&&state.flags[key]?'Available':'Unavailable'}</small></span></label>)}
+      {Object.entries(labels).map(([key,label])=><label className="check-row" key={key}><input type="checkbox" role="switch" checked={!!state.flags[key]} disabled={busy} onChange={event=>change(key,event.target.checked)}/><span>{label}<small className="muted"> · {state.flags.mini_games&&state.flags[key]&&(!['money_pet','scenery'].includes(key)||state.flags.island)?'Available':'Unavailable'}</small></span></label>)}
       <p className="muted">Configuration revision {state.revision}. Changes require administrator identity confirmation.</p></>}
     <button className="button ghost small" onClick={load} disabled={busy}><RefreshCw size={16}/> Refresh configuration</button>
     <EventSchedules/>

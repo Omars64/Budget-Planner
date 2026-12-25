@@ -6,6 +6,7 @@ import { api, jsonBody } from '../lib/api'
 import { startReadPolling } from '../lib/resourcePolicy'
 import IslandArt, { Decoration } from './IslandArt.jsx'
 import './MiniGames.css'
+import SavingsIsland from './island/SavingsIsland'
 
 const available=(state,key)=>Boolean(state?.flags.mini_games && state.flags[key])
 const unavailable='Unavailable'
@@ -40,6 +41,7 @@ export default function MiniGames() {
       const result=await api('/api/explore/action',{method:'POST',...jsonBody({revision:state.revision,action,...extra})})
       setState(result)
       if(['place','buy_place','remove','pause'].includes(action))setSlot(null)
+      return result
     }catch(err){setError(err.message);if([403,409].includes(err.status)){setSlot(null);try{setState(await api('/api/explore'))}catch{setState(null)}}}
     finally{lock.current=false;generation.current++;setBusy(false)}
   }
@@ -50,6 +52,9 @@ export default function MiniGames() {
   const canBuy=entry=>!entry.event_only && rewards && progress?.level>=entry.level && progress.coins>=entry.cost && Object.values(inventory).reduce((a,b)=>a+b,0)<100
   const currentTab=tab
   const showInfo=(value)=>setInfo(value)
+  if (island && opted && progress && state.plots) {
+    return <SavingsIsland snapshot={state} mutate={action} busy={busy} error={error} reload={()=>reload.current?.()}/>
+  }
   return <div className="everyday-page mini-games stack gap-24">
     <section className="mini-intro">
       <button className="button ghost small" aria-label="About Mini games" onClick={()=>showInfo('games')}><Info size={18}/> How it works</button>
@@ -102,8 +107,8 @@ export default function MiniGames() {
     </Modal>
     <Modal open={!!info} title={{games:'About Mini games',coins:'Virtual coins & XP',shop:'Decorating your island',habits:'Daily habits',achievements:'Achievements',pause:'Your participation'}[info]||'Information'} onClose={()=>setInfo('')}>
       {info==='games'&&<p>Mini games are optional. Earn virtual rewards from existing financial habits, then decorate Savings Island. This is independent of your wallets and budgets; nothing is lost when you take a break.</p>}
-      {info==='coins'&&<p>Coins buy island decorations only. XP unlocks new item levels. Neither has monetary value, is transferable, or changes your real balances. There are no purchases with real money.</p>}
-      {info==='shop'&&<p>Tap a plot to place an owned decoration or buy and place one. Replacing or removing an item returns it to inventory. The turtle is your island guide, not a pet or reward you need to maintain.</p>}
+      {info==='coins'&&<p>Coins buy island decorations and optional pet outfits. XP unlocks new item levels. Neither has monetary value, is transferable, or changes your real balances. There are no purchases with real money.</p>}
+      {info==='shop'&&<p>Tap a plot to place an owned decoration or buy and place one. Replacing or removing an item returns it to inventory. The Money Pet is optional and needs no upkeep.</p>}
       {info==='habits'&&<p>Each habit can be rewarded once per Kuwait calendar day. Record an existing transaction, review a personal budget, or record a genuine goal contribution. Amounts do not change rewards, and there is no penalty for missing a day.</p>}
       {info==='achievements'&&<p>Milestones celebrate your progress without rankings, streak penalties or pressure to spend. More milestones unlock naturally as you decorate and learn.</p>}
       {info==='pause'&&<><p>Pause Mini games at any time. Your island, seasonal rewards and progress stay saved. Joined events pause until you join them again.</p><button className="button ghost" disabled={busy} onClick={()=>{setInfo('');action('pause')}}>Pause Mini games</button></>}

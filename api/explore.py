@@ -13,10 +13,11 @@ from .database import get_db
 from .models import Budget, ExploreConfig, ExploreEvent, ExploreProfile, Goal, Transaction, Wallet, utc_now
 from .ledger_accounting import personal_wallet_ids
 from .timekeeping import KUWAIT
+from .island import OUTFITS, PLOTS, fits, layout, pet_action, upgrade
 
 router = APIRouter(tags=['Explore'])
 DEFAULT_FLAGS = {'mini_games': False, 'island': True, 'rewards': True, 'achievements': True,
-                 'wrapped': False, 'events': False}
+                 'wrapped': False, 'events': False, 'money_pet': True, 'scenery': True}
 CATALOG = {
     'palm': {'name': 'Coconut palm', 'cost': 25, 'level': 1},
     'bench': {'name': 'Seaside bench', 'cost': 35, 'level': 1},
@@ -29,6 +30,11 @@ CATALOG = {
 }
 ORIGINAL_CATALOG = frozenset(CATALOG)
 CATALOG.update({
+    'pine': {'name': 'Island pines', 'cost': 35, 'level': 1},
+    'pond': {'name': 'Lily pond', 'cost': 55, 'level': 1},
+    'picnic': {'name': 'Picnic basket', 'cost': 45, 'level': 1},
+    'swing': {'name': 'Palm swing', 'cost': 80, 'level': 2},
+    'windmill': {'name': 'Windmill', 'cost': 150, 'level': 5},
     'festival': {'name': 'Festival lights', 'cost': 0, 'level': 1, 'event_only': True},
     'study': {'name': 'Reading nook', 'cost': 0, 'level': 1, 'event_only': True},
 })
@@ -51,11 +57,11 @@ def fresh():
 
 def profile_progress(row):
     if not row:
-        return fresh()
+        return upgrade(fresh())
     progress = deepcopy(row.progress)
     progress.setdefault('joined_once', True)
     progress.setdefault('event_progress', {})
-    return progress
+    return upgrade(progress)
 
 
 def personal_user(request: Request, user=Depends(current_user)):
@@ -92,6 +98,12 @@ def achievements(progress):
         {'id': 'builder', 'name': 'Coastal builder', 'detail': 'Own at least five decorations', 'earned': sum(progress['inventory'].values()) >= 5},
         {'id': 'steady', 'name': 'Steady progress', 'detail': 'Reach 100 XP', 'earned': progress['xp'] >= 100},
         {'id': 'collector', 'name': 'Island collector', 'detail': 'Own all eight original decoration types', 'earned': all(progress['inventory'].get(item, 0) > 0 for item in ORIGINAL_CATALOG)},
+        {'id': 'home', 'name': 'A place to call home', 'detail': 'Place a coastal cottage', 'earned': 'cottage' in progress['placements'].values()},
+        {'id': 'garden', 'name': 'Green thumb', 'detail': 'Plant two flower beds', 'earned': list(progress['placements'].values()).count('flowers') >= 2},
+        {'id': 'expand', 'name': 'Make room', 'detail': 'Decorate 12 plots', 'earned': len(progress['placements']) >= 12},
+        {'id': 'shores', 'name': 'New shores', 'detail': 'Reach level 5', 'earned': level(progress) >= 5},
+        {'id': 'break', 'name': 'Break time', 'detail': 'Play catch with your pet', 'earned': progress['pet']['played']},
+        {'id': 'outfit', 'name': 'Wardrobe refresh', 'detail': 'Try a new outfit', 'earned': progress['pet']['dressed']},
     ]
 
 
@@ -132,15 +144,23 @@ def snapshot(db, user, flags=None, row=None):
     result = {'flags': flags, 'opted_in': opted, 'revision': row.revision if row else 0,
               'day': day_key(), 'catalog': {key: item for key, item in CATALOG.items() if not item.get('event_only') or progress['inventory'].get(key)} if active(flags, 'island') else {},
               'progress': None, 'tasks': [], 'achievements': []}
+    if active(flags, 'island'):
+        result['plots'] = layout(progress['placements'] if opted else {})
     if opted and flags['mini_games']:
         result['progress'] = {k: progress[k] for k in ('coins', 'xp', 'placements', 'inventory')}
         result['progress']['level'] = level(progress)
+        if active(flags, 'island'):
+            result['progress']['scenery'] = progress['scenery']
+            if active(flags, 'money_pet'):
+                result['progress']['pet'] = progress['pet']
+                result['outfits'] = OUTFITS
         if active(flags, 'rewards'):
             result['tasks'] = [{**item, 'id': key, 'claimed': progress['claims'].get(key) == result['day'],
                                 'eligible': progress['claims'].get(key) != result['day'] and eligible(db, user.id, key, result['day'])}
                                for key, item in TASKS.items()]
         if active(flags, 'achievements'):
-            result['achievements'] = achievements(progress)
+            result['achievements'] = [dict(a, earned=a['earned'] or a['id'] in progress.get('island_badges', []))
+                                      for a in achievements(progress) if flags['money_pet'] or a['id'] not in ('break','outfit')]
     return result
 
 
@@ -152,6 +172,8 @@ class Flags(BaseModel):
     achievements: StrictBool
     wrapped: StrictBool = False
     events: StrictBool = False
+    money_pet: StrictBool = True
+    scenery: StrictBool = True
 
 
 class ConfigUpdate(BaseModel):
@@ -163,8 +185,15 @@ class ConfigUpdate(BaseModel):
 class Action(BaseModel):
     model_config = ConfigDict(extra='forbid')
     revision: int = Field(ge=0, strict=True)
-    action: Literal['join', 'pause', 'claim', 'buy', 'place', 'buy_place', 'remove']
-    slot: int | None = Field(None, ge=0, le=8, strict=True)
+    action: Literal['join', 'pause', 'claim', 'buy', 'place', 'buy_place', 'remove',
+                    'pet_profile', 'hide_pet', 'nap', 'wake', 'play', 'wear', 'scenery']
+    name: str | None = Field(None, max_length=16, strict=True)
+    avatar: Literal['Ginger', 'Cocoa', 'Frost'] | None = None
+    period: Literal['Day', 'Sunset', 'Night'] | None = None
+    auto: StrictBool | None = None
+    season: Literal['Summer', 'Spring', 'Autumn', 'Winter'] | None = None
+    reduce: StrictBool | None = None
+    slot: int | None = Field(None, ge=0, le=len(PLOTS)-1, strict=True)
     item: str | None = Field(None, max_length=40)
     task: Literal['transaction', 'budget', 'goal'] | None = None
 
@@ -256,31 +285,53 @@ def act(payload: Action, user=Depends(personal_user), db=Depends(get_db)):
     else:
         if not active(flags, 'island'):
             raise HTTPException(403, 'Savings Island is unavailable.')
-        slot = str(payload.slot)
-        item = payload.item
-        if action in ('place', 'buy_place', 'remove') and payload.slot is None:
-            raise HTTPException(422, 'Choose an island plot.')
-        if action == 'remove':
-            p['placements'].pop(slot, None)
+        if action == 'scenery':
+            changes = payload.model_dump(include={'period', 'season', 'auto', 'reduce'}, exclude_none=True)
+            if not changes or (not flags['scenery'] and set(changes) != {'reduce'}):
+                raise HTTPException(422, 'Choose an available island setting.')
+            p['scenery'].update(changes)
+        elif action in ('pet_profile', 'hide_pet', 'nap', 'wake', 'play', 'wear'):
+            if not active(flags, 'money_pet'):
+                raise HTTPException(403, 'Money Pet is unavailable.')
+            pet_action(p, payload, active(flags, 'rewards'))
         else:
-            if item not in CATALOG:
-                raise HTTPException(422, 'Choose a decoration.')
-            if action in ('buy', 'buy_place'):
-                if not active(flags, 'rewards'):
-                    raise HTTPException(403, 'Virtual rewards are unavailable.')
-                entry = CATALOG[item]
-                if entry.get('event_only') or level(p) < entry['level'] or p['coins'] < entry['cost'] or sum(p['inventory'].values()) >= 100:
-                    raise HTTPException(422, 'This item is locked, inventory is full, or you need more virtual coins.')
-                p['coins'] -= entry['cost']
-                p['inventory'][item] = p['inventory'].get(item, 0) + 1
-            if action in ('place', 'buy_place'):
-                used = sum(value == item for key, value in p['placements'].items() if key != slot)
-                if p['inventory'].get(item, 0) <= used:
-                    raise HTTPException(422, 'No unused copy of this item.')
-                p['placements'][slot] = item
+            decorate(p, payload, flags)
+    if flags['achievements'] and p['opted_in']:
+        p['island_badges'] = sorted(set(p.get('island_badges', [])) | {a['id'] for a in achievements(p) if a['earned']})
     changed = db.execute(update(ExploreProfile).where(ExploreProfile.user_id == user.id, ExploreProfile.revision == row.revision)
                          .values(progress=p, revision=row.revision + 1, updated_at=utc_now()))
     if changed.rowcount != 1:
         raise HTTPException(409, 'Your island changed on another device. Refresh and try again.')
     db.commit()
     return snapshot(db, user, flags)
+
+
+def decorate(p, payload, flags):
+    action = payload.action
+    slot = str(payload.slot)
+    item = payload.item
+    if action in ('place', 'buy_place', 'remove') and payload.slot is None:
+        raise HTTPException(422, 'Choose an island plot.')
+    if action == 'remove':
+        p['placements'].pop(slot, None)
+    else:
+        if item not in CATALOG:
+            raise HTTPException(422, 'Choose a decoration.')
+        if action in ('place', 'buy_place'):
+            if not fits(p['placements'], payload.slot, item):
+                raise HTTPException(422, 'This decoration needs a compatible plot with enough clearance.')
+            if p['placements'].get(slot) == item:
+                raise HTTPException(422, 'This decoration is already here.')
+        if action in ('buy', 'buy_place'):
+            if not active(flags, 'rewards'):
+                raise HTTPException(403, 'Virtual rewards are unavailable.')
+            entry = CATALOG[item]
+            if entry.get('event_only') or level(p) < entry['level'] or p['coins'] < entry['cost'] or sum(p['inventory'].values()) >= 100:
+                raise HTTPException(422, 'This item is locked, inventory is full, or you need more virtual coins.')
+            p['coins'] -= entry['cost']
+            p['inventory'][item] = p['inventory'].get(item, 0) + 1
+        if action in ('place', 'buy_place'):
+            used = sum(value == item for key, value in p['placements'].items() if key != slot)
+            if p['inventory'].get(item, 0) <= used:
+                raise HTTPException(422, 'No unused copy of this item.')
+            p['placements'][slot] = item
