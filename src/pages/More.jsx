@@ -17,7 +17,7 @@ const directory = [
   ['Help and account', ['/ask-ai', '/feedback', '/settings']],
 ]
 const shortDescriptions = {
-  '/mini-games':'Savings Island and virtual rewards',
+  '/mini-games':'Savings Island, Life Path and Price Guess',
   '/money-wrapped':'Your month or year in review',
   '/seasonal-events':'Seasonal challenges and rewards',
   '/after-hours':'Miami stations and music',
@@ -54,7 +54,7 @@ export default function More() {
   const descriptions = {...shortDescriptions}
   if (explore) {
     if (!explore.available) descriptions['/mini-games'] = 'Unavailable'
-    else if (explore.level) descriptions['/mini-games'] = `Savings Island · Level ${explore.level}`
+    else if (explore.level) descriptions['/mini-games'] = `Mini games · Level ${explore.level}`
     if (!explore.wrapped) descriptions['/money-wrapped'] = 'Unavailable'
     if (!explore.events) descriptions['/seasonal-events'] = 'Unavailable'
     else if (explore.active_events || explore.upcoming_events) descriptions['/seasonal-events'] = `${explore.active_events || 0} active · ${explore.upcoming_events || 0} upcoming`

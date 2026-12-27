@@ -20,7 +20,7 @@ export const workspaceNavigation = [
   ['/notes', 'Notes', NotebookPen, 'Tools & support', 'Personal and shared notes'],
   ['/feedback', 'Feedback', MessageSquare, 'Tools & support', 'Send suggestions or report a problem'],
   ['/settings', 'Settings', Settings, 'Account', 'Appearance, notifications, backup and security'],
-  ['/mini-games','Mini games',Gamepad2,'Explore','Savings Island, virtual coins and achievements'],
+  ['/mini-games','Mini games',Gamepad2,'Explore','Savings Island, Life Path and Price Guess'],
   ['/money-wrapped','Money Wrapped',Sparkles,'Explore','Monthly and yearly personal recaps'],
   ['/seasonal-events','Seasonal Events',PartyPopper,'Explore','Optional seasonal financial challenges'],
   ['/after-hours','After Hours',Radio,'Explore','Miami districts, custom audio and money reviews'],

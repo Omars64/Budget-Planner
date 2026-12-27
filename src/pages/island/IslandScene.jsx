@@ -1,3 +1,7 @@
+import lilyPond from './illustrations/pond.webp'
+import evergreen from './illustrations/conifer.webp'
+import { Shoreline, Cottage, Yacht, Cascade, Landing, Trails } from './Haven'
+import { Lighting, Atmosphere, Shimmer, Surface, TropicalPalm, Botanical } from './Bay'
 import { useEffect, useId, useState } from 'react'
 import { Plus, Pencil } from 'lucide-react'
 
@@ -51,10 +55,16 @@ function Fox({ outfit = 'scarf', action = 'idle', color = 'Ginger' }) {
           : 'url(#scarf)'
   return (
     <g className={'p3-fox p3-' + action}>
-      <ellipse cx="0" cy="0" rx="61" ry="13" fill="#254328" opacity=".24" />
+      <ellipse cx="-21" cy="5" rx="65" ry="16" fill="url(#groundShade)" opacity=".45" />
+      <ellipse cy="1" rx="45" ry="12" fill="url(#groundShade)" />
       <g className="p3-breathe">
         <g className="p3-tail">
-          <path d="M19 -3Q94 12 84 -76Q65 -54 50 -57C8 -61 6 -33 19 -3" fill={fur} />
+          <path
+            d="M19 -3Q94 12 84 -76Q65 -54 50 -57C8 -61 6 -33 19 -3"
+            stroke="#ffe398"
+            strokeWidth="2"
+            fill={fur}
+          />
           <path
             d="M85 -76Q70 -58 49 -57L44 -44L56 -47L54 -33L67 -37L72 -25Q90 -47 85 -76"
             fill="url(#milk)"
@@ -96,6 +106,12 @@ function Fox({ outfit = 'scarf', action = 'idle', color = 'Ginger' }) {
             d="M-62 -67Q-50 -92 -25 -78L-12 -71Q0 -82 12 -71L25 -78Q50 -92 62 -67C41 -32 -41 -32 -62 -67"
             fill="url(#milk)"
           />
+          <path
+            d="M-53 -102Q-20 -147 37 -118Q59 -109 57 -86Q47 -129 -3 -124Q-45 -121 -53 -102"
+            fill="#ffef96"
+            opacity=".91"
+          />
+          <path d="M12 -116Q43 -160 53 -145Q39 -148 12 -116" fill="#fff5ac" />
           <path d="M-14 -122L-5 -115L0 -123L5 -115L14 -122L0 -105Z" fill="#fff9d6" opacity=".85" />
           {[-1, 1].map((s) => (
             <g key={s} transform={'translate(' + s * 26 + ' -86)'}>
@@ -172,79 +188,8 @@ export function Face({ look = 'scarf', color, size = 52, action = 'idle' }) {
     </svg>
   )
 }
-function Palm({ x = 0, y = 0, s = 1, winter = false }) {
-  return (
-    <g transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'}>
-      <path d="M-11 3Q15 -51 2 -119L9 -119Q29 -52 9 4Z" fill="#8f5737" />
-      <path d="M-11 3Q14 -58 2 -119L7 -119Q22 -52 0 4Z" fill="#db9150" />
-      {Array.from({ length: 8 }, (_, i) => (
-        <path
-          key={i}
-          d={'M' + (1 + Math.sin(i / 2.5) * 9) + ' ' + (-8 - i * 13) + 'l11 -3'}
-          stroke="#814728"
-          strokeWidth="3"
-          opacity=".6"
-        />
-      ))}
-      <g className="p3-fronds" transform="translate(6 -113)">
-        {[-1, 1].map((side) => (
-          <g key={side} transform={'scale(' + side + ' 1)'}>
-            {[-49, -9, 32, 69].map((a, i) => (
-              <g
-                key={a}
-                transform={
-                  'rotate(' + a + ') scale(' + (side === 1 ? 1 : 0.88) + ' ' + (i === 3 ? 0.8 : 1) + ')'
-                }
-              >
-                <path
-                  d="M0 0Q29 -46 90 4Q66 -4 57 1L51 -7L53 3L39 4L34 -5L34 6L18 5L11 -1L12 6Z"
-                  fill={['#107968', '#0f9067', '#13a072', '#0c6f57'][i]}
-                />
-                <path
-                  d="M0 0Q39 -31 90 4Q38 -41 0 0"
-                  fill={winter ? '#c9f5ee' : i % 2 ? '#c4e94b' : '#78d860'}
-                />
-              </g>
-            ))}
-          </g>
-        ))}
-        <circle cx="-7" cy="3" r="9" fill="#854725" />
-        <circle cx="6" cy="8" r="8" fill="#ae5726" />
-        <circle cx="3" cy="-4" r="8" fill="#dc7731" />
-      </g>
-    </g>
-  )
-}
-function Bush({ x = 0, y = 0, s = 1, t, flowers = false }) {
-  return (
-    <g transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'}>
-      <ellipse cy="1" rx="30" ry="10" fill="#165348" opacity=".19" />
-      {[-18, 15, 0].map((n, i) => (
-        <g key={i} transform={'translate(' + n + ' ' + (i === 2 ? -16 : -6) + ')'}>
-          <circle r={i === 2 ? 20 : 17} fill={t[3]} />
-          <ellipse cx="-3" cy="-5" rx="15" ry="13" fill={t[4]} />
-          <ellipse cx="-7" cy="-11" rx="8" ry="5" fill={t[5]} />
-          {flowers && (
-            <>
-              <circle cx="6" cy="-4" r="5" fill={t[6]} />
-              <circle cx="6" cy="-5" r="2" fill="#ffeb92" />
-            </>
-          )}
-        </g>
-      ))}
-    </g>
-  )
-}
-const Pot = ({ x, y }) => (
-  <g transform={'translate(' + x + ' ' + y + ')'}>
-    <path d="M-10 0H10L7 15H-7Z" fill="#c36338" />
-    <ellipse rx="12" ry="5" fill="#ed9451" />
-    <path
-      d="M0 1Q-23 -5 -12 -14Q-3 -13 0 1Q-12 -30 6 -27Q12 -20 0 1Q11 -19 17 -14Q23 -5 0 1"
-      fill="#349e5a"
-    />
-  </g>
-)
+const Palm = TropicalPalm
+const Bush = Botanical
 function Light({ x, y }) {
   return (
     <g transform={'translate(' + x + ' ' + y + ')'}>
@@ -259,87 +204,99 @@ function Thing({ item, t = tones.Summer }) {
   const roof = snow ? '#faffff' : 'url(#roof)'
   return (
     <g>
-      <ellipse rx="47" ry="15" cy="1" fill="#1d633f" opacity=".21" />
+      <ellipse cx="-9" cy="2" rx="66" ry="21" fill="url(#groundShade)" />
+      <ellipse
+        cx="-29"
+        cy="8"
+        rx="57"
+        ry="13"
+        fill="url(#groundShade)"
+        transform="rotate(-14)"
+        opacity=".72"
+      />
       {item === 'cottage' ? (
-        <g>
-          <path d="M-69 -81L-19 -132L47 -126L72 -78V-3L-22 12L-69 -5Z" fill="#e8a266" />
-          <path d="M-71 -82L-20 -136L32 -73V6L-71 -5Z" fill="#fff1bd" />
-          <path d="M-75 -78L-21 -140L63 -135L92 -73L30 -63L-22 -120L-69 -67Z" fill="#ad422d" />
-          <path d="M-22 -147L63 -140L94 -80L32 -71Z" fill={roof} />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <path
-              key={i}
-              d={'M' + (-11 + i * 13) + ' ' + (-143 + i) + 'l52 68'}
-              stroke={snow ? '#cee9ef' : '#ba4026'}
-              strokeWidth="3"
-              opacity=".5"
-            />
-          ))}
-          <path d="M-84 -80L-22 -147L37 -71L28 -66L-22 -130L-74 -72Z" fill="#ffdb92" />
-          <rect x="33" y="-161" width="19" height="35" rx="3" fill="#b36147" />
-          <rect x="30" y="-165" width="25" height="9" rx="3" fill="#fff1d1" />
-          <circle cx="-21" cy="-95" r="14" fill="#b4573d" />
-          <circle cx="-21" cy="-95" r="10" fill="#7dd6e1" />
-          <path d="M-21 -105V-85M-31 -95H-11" stroke="#fffad8" strokeWidth="4" />
-          <path d="M-41 2V-42A19 19 0 0 1 -3 -42V5Z" fill="#70452e" />
-          <path d="M-37 1V-41A15 15 0 0 1 -7 -41V4Z" fill="#17aba3" />
-          <circle cx="-14" cy="-22" r="3.6" fill="#ffe883" />
-          <path d="M-53 -4L3 1L-2 10L-60 6V0Z" fill="#fff0bd" />
-          <rect x="39" y="-54" width="25" height="31" rx="4" fill="#ffefcb" />
-          <rect x="43" y="-50" width="17" height="22" rx="2" fill="#80e4ee" />
-          <path stroke="#fff" strokeWidth="3" d="M51 -50V-27M43 -39H60" />
-          <Pot x={-58} y={-20} />
-          <Pot x={17} y={-13} />
-          <Light x={12} y={-50} />
-        </g>
+        <Cottage snow={snow} />
       ) : item === 'palm' ? (
         <Palm winter={snow} />
       ) : item === 'lighthouse' ? (
         <g>
+          <path d="M-36 0L-103 29Q-83 39 -49 36L39 0Z" fill="#3c2849" opacity=".17" />
           <path fill="#fff9dc" d="M-39 0L-20 -146H20L39 0Q0 21 -39 0" />
           <path
             fill="#df4b41"
             d="M-36 -28Q0 -13 36 -28L31 -64Q0 -50 -31 -64ZM-26 -98Q0 -88 26 -98L21 -131Q0 -124 -21 -131Z"
           />
-          <path d="M-39 0L-21 -146H-8L-15 6Z" fill="#fff" opacity=".28" />
+          <path d="M-39 0L-20 -146H20L39 0Q0 21 -39 0" fill="url(#glowingTower)" />
+          <path d="M20 -145L39 0" stroke="#fffcb7" strokeWidth="3" />
           <path d="M14 -144H20L39 0L15 7Z" fill="#74265c" opacity=".18" />
           <rect x="-10" y="-23" width="20" height="30" rx="9" fill="#284762" />
+          <path
+            d="M-7 -39V-50a6 6 0 0 1 12 0v11zm3 -45v-12a6 6 0 0 1 12 0v12z"
+            fill="#522f46"
+            opacity=".85"
+          />
+          <path d="M-6 -39H6M-3 -84H9" stroke="#ffb764" strokeWidth="2" />
+          <path
+            d="M-29 -155v14m13 -12v15m18 -15v15m16 -17v14m12 -14v13M-30 -156Q0 -145 30 -156"
+            fill="none"
+            stroke="#3a3049"
+            strokeWidth="2.3"
+          />
           <ellipse cy="-144" rx="34" ry="12" fill="#273d55" />
           <rect x="-21" y="-177" width="42" height="33" rx="5" fill="#324b67" />
+          <g className="coast-lamp">
+            <g className="beacon-sweep">
+              <path d="M0 -158L188 -201V-128Z" fill="url(#goldRay)" opacity=".63" />
+            </g>
+            <circle className="beacon-light" cy="-158" r="66" fill="url(#glow)" />
+          </g>
           <rect x="-17" y="-173" width="34" height="25" rx="3" fill="#ffd064" />
           <Light x={0} y={-158} />
           <path d="M-30 -175Q0 -219 30 -175Z" fill={roof} />
+          <path d="M-29 -175Q-9 -205 0 -195L-9 -175Z" fill="#932331" opacity=".5" />
+          <path d="M4 -195Q18 -193 30 -175" stroke="#ffeaa5" strokeWidth="3" fill="none" />
+          <path d="M-30 -48h5m-3 -22h5m-3 -22h5" stroke="#602147" opacity=".29" strokeWidth="2" />
           <path d="M0 -194V-210" stroke="#365067" strokeWidth="5" />
           <circle cy="-211" r="6" fill="#ffd150" />
         </g>
       ) : item === 'pine' ? (
-        [-1, 1, 0].map((n, i) => (
-          <g
-            key={n}
-            transform={
-              'translate(' + n * 26 + ' ' + (i === 2 ? 7 : -4) + ') scale(' + (i === 2 ? 1 : 0.77) + ')'
-            }
-          >
-            <rect x="-6" y="-35" width="12" height="39" rx="4" fill="#8d522d" />
-            {[0, 1, 2].map((k) => (
-              <path
-                key={k}
-                fill={snow ? ['#369285', '#e0f8ef', '#fff'][k] : [t[3], t[4], t[5]][k]}
-                d={
-                  'M0 ' +
-                  (-82 - k * 22) +
-                  'l' +
-                  (36 - k * 6) +
-                  ' 63q-' +
-                  (36 - k * 6) +
-                  ' 17 -' +
-                  (72 - k * 12) +
-                  ' 0Z'
-                }
-              />
-            ))}
-          </g>
-        ))
+        !snow ? (
+          <image href={evergreen} x="-68" y="-130" width="136" height="132" preserveAspectRatio="none" />
+        ) : (
+          [-1, 1, 0].map((n, i) => (
+            <g
+              key={n}
+              transform={
+                'translate(' +
+                n * 26 +
+                ' ' +
+                (i === 2 ? 7 : -4) +
+                ') scale(' +
+                (i === 2 ? 1 : 0.77) +
+                ')'
+              }
+            >
+              <rect x="-6" y="-35" width="12" height="39" rx="4" fill="#8d522d" />
+              {[0, 1, 2].map((k) => (
+                <path
+                  key={k}
+                  fill={snow ? ['#369285', '#e0f8ef', '#fff'][k] : [t[3], t[4], t[5]][k]}
+                  d={
+                    'M0 ' +
+                    (-82 - k * 22) +
+                    'l' +
+                    (36 - k * 6) +
+                    ' 63q-' +
+                    (36 - k * 6) +
+                    ' 17 -' +
+                    (72 - k * 12) +
+                    ' 0Z'
+                  }
+                />
+              ))}
+            </g>
+          ))
+        )
       ) : item === 'flowers' ? (
         <g>
           {Array.from({ length: 13 }, (_, i) => (
@@ -379,6 +336,10 @@ function Thing({ item, t = tones.Summer }) {
           <rect x="-48" y="-50" width="96" height="23" rx="6" fill="url(#wood)" />
           <path d="M-48 -23H48L55 -13H-54Z" fill="#ffcd75" />
           <rect x="-54" y="-14" width="109" height="7" rx="2" fill="#c56935" />
+        </g>
+      ) : item === 'pond' && !snow ? (
+        <g>
+          <image href={lilyPond} x="-69" y="-48" width="138" height="74" preserveAspectRatio="none" />
         </g>
       ) : item === 'pond' || item === 'fountain' ? (
         <g>
@@ -596,13 +557,13 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
   return (
     <div
       className={
-        'p3-art' + (live ? '' : ' still') + (edit ? ' editing' : '') + (focus ? ' focused' : '')
+        'p3-art coastal' + (live ? '' : ' still') + (edit ? ' editing' : '') + (focus ? ' focused' : '')
       }
       data-period={period}
     >
       <svg
         className="island-svg"
-        viewBox={small ? '146 0 828 620' : '0 0 1120 610'}
+        viewBox={small ? '80 -8 960 668' : '0 0 1120 610'}
         preserveAspectRatio="xMidYMid slice"
         aria-label={season + ' on Solara Coast, ' + period}
         role="img"
@@ -613,6 +574,20 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
           {gradients(prefix + 'sand', [p[6], p[7]])}
           {gradients(prefix + 'lawn', [t[0], t[1]])}
           <path id={prefix + 'coast'} d={shape} />
+          <Lighting id={prefix} shape={shape} night={night} sunset={sunset} />
+          <radialGradient id="groundShade">
+            <stop stopColor="#32254a" stopOpacity=".44" />
+            <stop offset="1" stopColor="#341834" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="glowingTower">
+            <stop stopColor="#411b36" stopOpacity=".42" />
+            <stop offset=".67" stopColor="#443036" stopOpacity="0" />
+            <stop offset="1" stopColor="#fff8b2" stopOpacity=".66" />
+          </linearGradient>
+          <linearGradient id="goldRay">
+            <stop stopColor="#fffacc" stopOpacity=".92" />
+            <stop offset="1" stopColor="#fff697" stopOpacity="0" />
+          </linearGradient>
           <pattern id={prefix + 'dune'} width="48" height="26" patternUnits="userSpaceOnUse">
             <path
               d="M2 8l4 -1m16 9l4 2m13 -9l4 -2"
@@ -633,71 +608,46 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
             <circle cx="48" cy="17" r="2.2" fill="#fffcd5" />
           </pattern>
         </defs>
-        <rect width="1120" height="172" fill={'url(#' + prefix + 'sky)'} />
-        <circle cx="831" cy="95" r="121" fill="url(#glow)" opacity=".66" />
-        <circle cx="831" cy="95" r="44" fill={night ? '#f2f6ff' : '#fffbd7'} />
-        {night ? (
-          <g>
-            {weather.map(([x, y, i]) => (
-              <circle
-                key={i}
-                className="p3-star"
-                cx={x}
-                cy={y % 144}
-                r={(i % 3) + 1}
-                fill="#fffce6"
-                style={{ animationDelay: -i * 0.71 + 's' }}
-              />
-            ))}
-          </g>
+        {sunset ? (
+          <Atmosphere />
         ) : (
-          <g className="p3-clouds">
-            <Cloud x={210} y={91} s={0.8} />
-            <Cloud x={359} y={116} s={0.4} />
-            <Cloud x={677} y={74} s={0.47} />
-            <Cloud x={991} y={126} s={0.93} />
-          </g>
+          <>
+            <rect y="-40" width="1120" height="212" fill={'url(#' + prefix + 'sky)'} />
+            <circle cx="831" cy="95" r="121" fill="url(#glow)" opacity=".66" />
+            <circle cx="831" cy="95" r="40" fill={night ? '#f2f6ff' : '#fffbd7'} />
+            {night ? (
+              <g>
+                {weather.map(([x, y, i]) => (
+                  <circle
+                    key={i}
+                    className="p3-star p4-static"
+                    cx={x}
+                    cy={y % 144}
+                    r={(i % 3) + 1}
+                    fill="#fffce6"
+                    style={{ animationDelay: -i * 0.71 + 's' }}
+                  />
+                ))}
+              </g>
+            ) : (
+              <g className="p3-clouds">
+                <Cloud x={210} y={91} s={0.8} />
+                <Cloud x={359} y={116} s={0.4} />
+                <Cloud x={677} y={74} s={0.47} />
+                <Cloud x={991} y={126} s={0.93} />
+              </g>
+            )}
+            <g fill={night ? '#32326b' : '#5492a8'} opacity=".55">
+              <path d="M0 157Q39 131 92 132Q147 79 199 132Q275 116 314 156ZM616 153Q688 148 717 125Q737 109 773 144Q861 151 921 121Q970 88 1012 108Q1080 122 1120 105V170Z" />
+            </g>
+            <rect y="151" width="1120" height="590" fill={'url(#' + prefix + 'sea)'} />
+            <path d="M0 152H1120" stroke="#efffff" strokeWidth="2" opacity=".52" />
+          </>
         )}
-        <g fill={night ? '#32326b' : '#5492a8'} opacity=".55">
-          <path d="M0 157Q39 131 92 132Q147 79 199 132Q275 116 314 156ZM616 153Q688 148 717 125Q737 109 773 144Q861 151 921 121Q970 88 1012 108Q1080 122 1120 105V170Z" />
-        </g>
-        <rect y="151" width="1120" height="490" fill={'url(#' + prefix + 'sea)'} />
-        <path d="M0 152H1120" stroke="#efffff" strokeWidth="2" opacity=".52" />
-        {Array.from({ length: 135 }, (_, i) => (
-          <path
-            className="p3-water"
-            key={i}
-            d={
-              'M' +
-              (((i * 281) % 1150) - 18) +
-              ' ' +
-              (155 + ((i * 47) % 466)) +
-              'q12 4 ' +
-              (7 + (i % 6) * 7) +
-              ' 0'
-            }
-            fill="none"
-            stroke={p[9]}
-            opacity={0.13 + (i % 3) * 0.08}
-            strokeWidth={1 + (i % 3)}
-            strokeLinecap="round"
-            style={{ animationDelay: -i * 0.37 + 's' }}
-          />
-        ))}
-        {Array.from({ length: 14 }, (_, i) => (
-          <ellipse
-            key={i}
-            cx={831 + 6 * Math.sin(i * 4)}
-            cy={156 + i * 4.3}
-            rx={40 - i * 1.5}
-            ry={1.8}
-            fill="#fffddd"
-            opacity=".52"
-          />
-        ))}
-        <g opacity={night ? 0.36 : 0.9}>
+        <Shimmer night={night} />
+        <g opacity={night ? 0.4 : sunset ? 0.62 : 0.84}>
           <ellipse cx="120" cy="206" rx="108" ry="12" fill={p[4]} />
-          <ellipse cx="120" cy="200" rx="103" ry="13" fill={p[7]} />
+          <path d="M13 202Q76 178 142 188Q204 189 224 202Q149 215 13 202" fill={p[7]} />
           <Bush t={t} x={93} y={198} />
           <Palm x={121} y={194} s={0.74} />
           <Palm x={159} y={193} s={0.49} />
@@ -707,7 +657,7 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
           <Bush t={t} x={1020} y={228} />
           <Palm x={987} y={229} s={0.55} />
         </g>
-        <g className="p3-birds">
+        <g className="p3-birds" opacity=".76">
           {[0, 1, 2].map((n) => (
             <path
               key={n}
@@ -722,97 +672,19 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
               }
               d="M-13 -5Q-6 -8 0 1Q6 -8 13 -5"
               stroke={night ? '#e4deff' : '#294b57'}
-              strokeWidth="3.5"
+              strokeWidth="2.3"
               fill="none"
               strokeLinecap="round"
             />
           ))}
         </g>
-        <g transform="translate(942 468)">
-          <ellipse rx="59" ry="12" fill="#104573" opacity=".22" />
-          <g className="p3-boat">
-            <path d="M-49 -17H51L27 4H-30Z" fill="#f9f5d4" />
-            <path d="M-43 -9H43L28 6H-30Z" fill="#db503b" />
-            <path d="M-3 -21V-115" stroke="#a25230" strokeWidth="4" />
-            <path d="M-9 -108L-9 -25H-52Z" fill="#ffefcc" />
-            <path d="M3 -98L3 -25H44Z" fill="#fff5cb" />
-            <path d="M-4 -115L23 -106L-4 -98Z" fill="#f55b51" />
-            <path d="M3 -78L22 -63L32 -46L3 -60Z" fill="#ff9f45" />
-          </g>
-        </g>
-        {[1.19, 1.14, 1.09, 1.045].map((s, i) => (
-          <use
-            href={'#' + prefix + 'coast'}
-            key={i}
-            transform={'translate(560 371) scale(' + s + ') translate(-560 -355)'}
-            fill={p[5]}
-            opacity={0.19 + i * 0.086}
-          />
-        ))}
-        <use
-          href={'#' + prefix + 'coast'}
-          transform="translate(560 376) scale(1.025) translate(-560 -355)"
-          stroke="#ecfff2"
-          strokeWidth="6"
-          fill={p[5]}
-          opacity=".86"
-          className="p3-surf"
-        />
-        <use href={'#' + prefix + 'coast'} y="27" fill={p[8]} />
-        <use href={'#' + prefix + 'coast'} y="17" fill={p[7]} />
-        <use href={'#' + prefix + 'coast'} fill={'url(#' + prefix + 'sand)'} />
-        <use href={'#' + prefix + 'coast'} fill={'url(#' + prefix + 'dune)'} />
-        <g transform="translate(560 340) scale(.915 .904) translate(-560 -355)">
-          <use href={'#' + prefix + 'coast'} y="16" fill={t[2]} />
-          <use href={'#' + prefix + 'coast'} fill={'url(#' + prefix + 'lawn)'} />
-          <use href={'#' + prefix + 'coast'} fill={'url(#' + prefix + 'blades)'} />
-        </g>
-        <path
-          d="M240 462Q383 399 461 362Q490 338 460 260M441 374Q527 345 632 368Q717 384 775 294M477 372Q540 330 586 267M675 373L726 420"
-          fill="none"
-          stroke="#fff4c0"
-          strokeLinecap="round"
-          strokeWidth="27"
-          opacity=".75"
-        />
-        <ellipse cx="542" cy="407" rx="111" ry="52" fill={t[0]} opacity=".68" />
-        <ellipse cx="541" cy="405" rx="104" ry="45" fill={'url(#' + prefix + 'blades)'} />
-        {Array.from({ length: 11 }, (_, i) => (
-          <ellipse
-            key={i}
-            cx={310 + i * 14}
-            cy={435 - i * 6 + Math.sin(i * 5) * 6}
-            rx="10"
-            ry="5"
-            fill="#e5ba73"
-          />
-        ))}
-        <g transform="translate(275 449) rotate(-22)">
-          <ellipse cy="48" rx="97" ry="36" fill="#13506a" opacity=".25" />
-          {[-73, -26, 22, 68].map((n) => (
-            <g key={n}>
-              <rect x={n - 6} y="7" width="12" height="42" rx="5" fill="#66351d" />
-              <ellipse cx={n} cy="49" rx="12" ry="3" fill="none" stroke="#f7fff0" strokeWidth="2" />
-            </g>
-          ))}
-          {Array.from({ length: 12 }, (_, i) => (
-            <rect
-              key={i}
-              x={-87 + i * 14}
-              y={-14 + (i % 3)}
-              width="13"
-              height="49"
-              rx="2"
-              fill={['#ce783d', '#f6ab5b', '#f9bd79'][i % 3]}
-            />
-          ))}
-          {[-75, 70].map((x) => (
-            <g key={x}>
-              <rect x={x} y="-8" width="12" height="42" fill="#874723" />
-              <ellipse cx={x + 6} cy="-8" rx="6" ry="4" fill="#ffce7e" />
-            </g>
-          ))}
-        </g>
+        <Yacht />
+        <Surface id={prefix} t={t} night={night} season={season} />
+        <Trails winter={winter} plots={plots} />
+        <ellipse cx="542" cy="407" rx="111" ry="52" fill="url(#glow)" opacity=".4" />
+        <ellipse cx="518" cy="431" rx="87" ry="16" opacity=".58" fill="url(#groundShade)" />
+        <Shoreline />
+        <Landing />
         <g>
           {[
             [249, 319, 0.85],
@@ -861,6 +733,27 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
           </g>
         ))}
         {/* Back-to-front scenery. Empty grass only shows its plot outline while editing. */}
+        <g pointerEvents="none">
+          <ellipse cx="520" cy="257" rx="41" ry="13" fill="url(#groundShade)" />
+          <ellipse cx="374" cy="362" rx="67" ry="21" fill="url(#groundShade)" opacity=".62" />
+          {[
+            [238, 363, 0.68],
+            [261, 302, 0.92],
+            [329, 248, 0.7],
+            [594, 206, 0.53],
+            [678, 219, 0.62],
+            [832, 338, 0.92],
+            [852, 388, 0.74],
+            [795, 410, 0.54],
+            [677, 481, 0.62],
+            [585, 498, 0.51],
+            [371, 468, 0.73],
+            [444, 500, 0.62],
+            [313, 379, 0.51],
+          ].map(([x, y, s], k) => (
+            <Botanical key={k} x={x} y={y} s={s} t={t} flowers={k % 3 !== 0} />
+          ))}
+        </g>
         {sites
           .map(({ x, y, scale }, i) => ({ x, y, scale, i }))
           .sort((a, b) => a.y - b.y)
@@ -881,49 +774,18 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
               )}
             </g>
           ))}
-        <g transform="translate(770 467)">
-          <ellipse cy="28" rx="50" ry="12" fill="#fffdd7" opacity=".65" />
-          <path d="M-41 -10Q-20 -41 -4 -27Q23 -42 40 -16L29 22Q0 33 -42 22Z" fill="#2cbbc3" />
-          <path d="M-40 -13Q-16 -34 -4 -24L-4 21Q-23 33 -43 21Z" fill="#94f6e7" />
-          <path
-            d="M-26 -20L-31 17M10 -17L14 16M24 -9L20 21"
-            stroke="#e0fff8"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-          {[-34, -17, 0, 18, 27, 40].map((x, i) => (
-            <circle
-              key={i}
-              className="p3-foam"
-              cx={x}
-              cy={26 - (i % 3) * 6}
-              r={6 + (i % 4)}
-              fill="#e5ffff"
-              style={{ animationDelay: -i * 0.31 + 's' }}
-            />
-          ))}
-        </g>
+        <Cascade period={period} sea={p} />
         <g pointerEvents="none">
           <rect
             width="1120"
-            height="620"
+            height="680"
+            y="-10"
             fill={night ? '#142356' : sunset ? '#ed4a45' : '#ffe786'}
-            opacity={night ? 0.57 : sunset ? 0.23 : 0.035}
+            opacity={night ? 0.41 : sunset ? 0.055 : 0.015}
           />
-          {(night || sunset) &&
-            [
-              [304, 389],
-              [769, 397],
-              [371, 429],
-              [854, 365],
-              ...(plots[1] === 'cottage' ? [[470, 224]] : []),
-              ...(plots[3] === 'lighthouse' ? [[751, 128]] : []),
-            ].map(([x, y], i) => (
-              <g key={i}>
-                <circle cx={x} cy={y} r="56" fill="url(#glow)" opacity=".72" />
-                <circle cx={x} cy={y} r="4" fill="#fff2a1" />
-              </g>
-            ))}
+          {sunset && (
+            <circle cx="813" cy="164" r="178" fill={'url(#' + prefix + 'flare)'} opacity=".29" />
+          )}
           {weather.map(([x, y, i]) => (
             <g
               key={i}
@@ -955,6 +817,15 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
             className="p3-travel"
             style={{ transform: 'translate(' + (548 + dx) + 'px,' + (423 + dy) + 'px)' }}
           >
+            <ellipse
+              transform="rotate(-13)"
+              cx="-34"
+              cy="1"
+              rx="82"
+              ry="24"
+              fill="url(#groundShade)"
+              opacity=".55"
+            />
             <Fox color={avatar} outfit={outfit} action={action} />
             {action === 'sleep' && (
               <g className="p3-z">
@@ -1008,8 +879,8 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
               title={name}
               onClick={() => onPlot(i)}
               style={{
-                left: ((small ? x - 146 : x) / (small ? 828 : 1120)) * 100 + '%',
-                top: (y / (small ? 620 : 610)) * 100 + '%',
+                left: ((small ? x - 80 : x) / (small ? 960 : 1120)) * 100 + '%',
+                top: ((small ? y + 8 : y) / (small ? 668 : 610)) * 100 + '%',
               }}
             >
               {current ? <Pencil size={16} /> : <Plus size={20} />}
@@ -1023,8 +894,8 @@ export function Island({ data, action, edit, onPlot, onFox, focus, small, live }
           aria-label={'Pet ' + data.name}
           onClick={onFox}
           style={{
-            left: (((small ? 402 : 548) + dx) / (small ? 828 : 1120)) * 100 + '%',
-            top: ((353 + dy) / (small ? 620 : 610)) * 100 + '%',
+            left: (((small ? 402 : 548) + dx) / (small ? 988 : 1120)) * 100 + '%',
+            top: ((353 + dy) / (small ? 645 : 610)) * 100 + '%',
           }}
         />
       ) : null}

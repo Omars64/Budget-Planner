@@ -47,3 +47,19 @@ it('shows unavailable instead of silently hiding or allowing disabled features',
  fireEvent.click(screen.getByRole('button',{name:'Achievements',exact:true}))
  expect(screen.getByText('Achievements are unavailable.')).toBeVisible()
 })
+
+it('shows only server-allowed challenges and submits choices against the saved revision',async()=>{
+  state={
+    ...joined(), flags:{...joined().flags,life_path:true,price_guess:false,island:false},
+    games:{prefs:{life:true,guess:true,island:true},earned:{},reduce:true},
+  }
+  renderPage()
+  fireEvent.click(await screen.findByRole('button',{name:/Start story/}))
+  expect(screen.queryByText('Price Guess')).toBeNull()
+  expect(screen.queryByText('Savings Island')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:/Begin month 1/}))
+  await waitFor(()=>expect(mock.api).toHaveBeenCalledWith('/api/explore/action',expect.anything()))
+  expect(JSON.parse(mock.api.mock.calls.find(([url])=>url==='/api/explore/action')[1].body)).toEqual({
+    action:'game',revision:1,move:{kind:'start',job:0,goal:0},
+  })
+})

@@ -6,7 +6,7 @@ import { dateInput, saveDate, showTime } from '../lib/time'
 import Modal from './Modal'
 import AppSelect from './AppSelect'
 
-const labels = {mini_games:'Mini games · master control',island:'Savings Island',money_pet:'Money Pet',scenery:'Island time and seasons',rewards:'Virtual coins and XP',achievements:'Achievements',wrapped:'Money Wrapped',events:'Seasonal Events'}
+const labels = {mini_games:'Mini games · master control',island:'Savings Island',life_path:'Life Path',price_guess:'Price Guess',game_sharing:'Game milestone sharing',money_pet:'Money Pet',scenery:'Island time and seasons',rewards:'Virtual coins and XP',achievements:'Achievements',wrapped:'Money Wrapped',events:'Seasonal Events'}
 const freshSchedule = () => ({template:'ramadan',starts_at:'',ends_at:'',enabled:false,archived:false,revision:0})
 
 function EventSchedules(){

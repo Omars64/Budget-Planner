@@ -13,10 +13,11 @@ from .database import get_db
 from .models import Budget, ExploreConfig, ExploreEvent, ExploreProfile, Goal, Transaction, Wallet, utc_now
 from .ledger_accounting import personal_wallet_ids
 from .timekeeping import KUWAIT
+from .mini_games import Move, game_view, milestones, play_game
 from .island import OUTFITS, PLOTS, fits, layout, pet_action, upgrade
 
 router = APIRouter(tags=['Explore'])
-DEFAULT_FLAGS = {'mini_games': False, 'island': True, 'rewards': True, 'achievements': True,
+DEFAULT_FLAGS = {'life_path': True, 'price_guess': True, 'game_sharing': True, 'mini_games': False, 'island': True, 'rewards': True, 'achievements': True,
                  'wrapped': False, 'events': False, 'money_pet': True, 'scenery': True}
 CATALOG = {
     'palm': {'name': 'Coconut palm', 'cost': 25, 'level': 1},
@@ -161,10 +162,17 @@ def snapshot(db, user, flags=None, row=None):
         if active(flags, 'achievements'):
             result['achievements'] = [dict(a, earned=a['earned'] or a['id'] in progress.get('island_badges', []))
                                       for a in achievements(progress) if flags['money_pet'] or a['id'] not in ('break','outfit')]
+        if flags['life_path'] or flags['price_guess'] or progress.get('games', {}).get('prefs'):
+            result['games'] = game_view(progress, flags, result['day'])
+            if flags['achievements']:
+                result['achievements'].extend(milestones(progress, flags))
     return result
 
 
 class Flags(BaseModel):
+    life_path: StrictBool = True
+    price_guess: StrictBool = True
+    game_sharing: StrictBool = True
     model_config = ConfigDict(extra='forbid')
     mini_games: StrictBool
     island: StrictBool
@@ -185,7 +193,8 @@ class ConfigUpdate(BaseModel):
 class Action(BaseModel):
     model_config = ConfigDict(extra='forbid')
     revision: int = Field(ge=0, strict=True)
-    action: Literal['join', 'pause', 'claim', 'buy', 'place', 'buy_place', 'remove',
+    move: Move | None = None
+    action: Literal['game', 'join', 'pause', 'claim', 'buy', 'place', 'buy_place', 'remove',
                     'pet_profile', 'hide_pet', 'nap', 'wake', 'play', 'wear', 'scenery']
     name: str | None = Field(None, max_length=16, strict=True)
     avatar: Literal['Ginger', 'Cocoa', 'Frost'] | None = None
@@ -201,7 +210,7 @@ class Action(BaseModel):
 @router.get('/api/explore/availability')
 def availability(details: bool = False, user=Depends(personal_user), db=Depends(get_db)):
     _, flags = config(db)
-    result = {'available': flags['mini_games'] and any(flags[key] for key in ('island', 'rewards', 'achievements'))}
+    result = {'available': flags['mini_games'] and any(flags[key] for key in ('island', 'rewards', 'achievements', 'life_path', 'price_guess'))}
     if details:
         result.update(wrapped=active(flags, 'wrapped'), events=active(flags, 'events'))
         progress = profile_progress(db.get(ExploreProfile, user.id))
@@ -257,9 +266,10 @@ def act(payload: Action, user=Depends(personal_user), db=Depends(get_db)):
     insert(db, ExploreProfile, {'user_id': user.id, 'revision': 0, 'progress': fresh(), 'updated_at': utc_now()})
     row = db.get(ExploreProfile, user.id)
     if row.revision != payload.revision:
-        raise HTTPException(409, 'Your island changed on another device. Refresh and try again.')
+        raise HTTPException(409, 'Your game progress changed on another device. Refresh and try again.')
     p = profile_progress(row)
     action = payload.action
+    bonus = None
     if action == 'join':
         p['opted_in'] = True
         p['joined_once'] = True
@@ -269,6 +279,8 @@ def act(payload: Action, user=Depends(personal_user), db=Depends(get_db)):
             enrollment['joined'] = False
     elif not p['opted_in']:
         raise HTTPException(403, 'Join Mini games first.')
+    elif action == 'game':
+        bonus = play_game(p, flags, payload.move, day_key())
     elif action == 'claim':
         if not active(flags, 'rewards'):
             raise HTTPException(403, 'Virtual rewards are unavailable.')
@@ -301,9 +313,12 @@ def act(payload: Action, user=Depends(personal_user), db=Depends(get_db)):
     changed = db.execute(update(ExploreProfile).where(ExploreProfile.user_id == user.id, ExploreProfile.revision == row.revision)
                          .values(progress=p, revision=row.revision + 1, updated_at=utc_now()))
     if changed.rowcount != 1:
-        raise HTTPException(409, 'Your island changed on another device. Refresh and try again.')
+        raise HTTPException(409, 'Your game progress changed on another device. Refresh and try again.')
     db.commit()
-    return snapshot(db, user, flags)
+    result = snapshot(db, user, flags)
+    if bonus:
+        result['game_bonus'] = bonus
+    return result
 
 
 def decorate(p, payload, flags):

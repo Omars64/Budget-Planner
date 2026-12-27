@@ -1,0 +1,388 @@
+.p3-art.coastal {
+  --wave: #fffbd8;
+  --candle: #ffd584;
+  --coast-shadow: #2c2139;
+}
+.p3-art.coastal[data-period='Night'] {
+  --wave: #c4efff;
+  --candle: #d3f8ff;
+}
+@keyframes leafy-breeze {
+  0%,
+  100% {
+    transform: skewX(-0.6deg);
+  }
+  22% {
+    transform: skewX(-1.7deg);
+  }
+  47% {
+    transform: skewX(0.65deg);
+  }
+  69% {
+    transform: skewX(-0.2deg);
+  }
+  81% {
+    transform: skewX(0.6deg);
+  }
+}
+.p3-art.coastal .leafy-palm {
+  transform-origin: 0 0;
+  animation: leafy-breeze 6.5s ease-in-out var(--gust, -1s) infinite;
+}
+.p3-art.coastal .p3-boat {
+  transform-origin: 0px 0px;
+  animation: resting-hull 5.8s ease-in-out infinite;
+}
+.p3-art.coastal .p3-breathe {
+  transform-origin: 0 0;
+}
+.p3-art.coastal .p3-idle .p3-breathe {
+  animation: resting-fox 4s ease-in-out infinite;
+}
+.p3-art.coastal .p3-idle .p3-tail {
+  animation: coast-tail 6.2s ease-in-out infinite;
+  transform-origin: 22px -12px;
+}
+.p3-art.coastal .p3-idle .p3-head {
+  animation: coast-tilt 7.5s ease-in-out infinite;
+  transform-origin: 0 -56px;
+}
+.p3-art.coastal .p3-idle .p3-eye {
+  animation: coast-blink 5.9s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.p3-art.coastal .p3-birds {
+  animation: sea-gulls 27s ease-in-out infinite;
+}
+.p3-art.coastal .p3-fox .p3-ear {
+  animation: ear-flick 8.5s ease-in-out infinite;
+  transform-origin: 39px -100px;
+}
+@keyframes resting-fox {
+  50% {
+    transform: scale(1.006, 1.013);
+  }
+}
+@keyframes coast-blink {
+  0%,
+  69%,
+  74%,
+  100% {
+    transform: scaleY(1);
+  }
+  71% {
+    transform: scaleY(0.065);
+  }
+}
+@keyframes coast-tail {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  22% {
+    transform: rotate(-6deg);
+  }
+  74% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes coast-tilt {
+  0%,
+  59%,
+  85%,
+  100% {
+    transform: rotate(0deg);
+  }
+  72% {
+    transform: rotate(3.5deg);
+  }
+}
+@keyframes ear-flick {
+  0%,
+  31%,
+  36%,
+  100% {
+    transform: rotate(0deg);
+  }
+  33% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes resting-hull {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  51% {
+    transform: translate(3px, -2.5px) rotate(1.6deg);
+  }
+}
+@keyframes sea-gulls {
+  0%,
+  100% {
+    transform: translate(-42px, 7px);
+  }
+  50% {
+    transform: translate(60px, -8px);
+  }
+}
+@keyframes glow-tide {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: translateX(4px);
+  }
+  45% {
+    opacity: 0.86;
+    transform: translateX(-6px);
+  }
+}
+@keyframes coast-drift {
+  0%,
+  100% {
+    transform: translateX(-8px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(9px);
+    opacity: 0.49;
+  }
+}
+@keyframes coast-foam {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(1.01);
+  }
+  52% {
+    opacity: 0.9;
+    transform: scale(1.024);
+  }
+}
+@keyframes solara-beacon {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: scaleX(0.08);
+  }
+  23%,
+  29% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  60%,
+  71% {
+    opacity: 0;
+    transform: scaleX(0.38);
+  }
+}
+@keyframes solara-glow {
+  0%,
+  100%,
+  61% {
+    opacity: 0.35;
+  }
+  26% {
+    opacity: 1;
+  }
+}
+.coastal .tide-glints {
+  animation: glow-tide 3.9s ease-in-out infinite;
+}
+.coastal .tide-drift {
+  animation: coast-drift 9s ease-in-out infinite;
+}
+.coastal .coast-ebb {
+  animation: coast-foam 6s ease-in-out infinite;
+  transform-origin: 550px 355px;
+}
+.coastal .beacon-sweep {
+  animation: solara-beacon 7.6s ease-in-out infinite;
+  transform-origin: 0 -160px;
+}
+.coastal .beacon-light {
+  animation: solara-glow 7.6s ease-in-out infinite;
+}
+.coastal .p3-boat,
+.coastal .leafy-palm,
+.coastal .p3-idle .p3-breathe {
+  transform-box: view-box;
+}
+
+.p3-art:not(.coastal) .leafy-palm {
+  animation: none;
+}
+
+.p3-world .p4-meter {
+  min-width: 184px;
+  width: max-content;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  margin-inline-start: auto;
+  display: grid;
+  gap: 6px;
+  align-self: center;
+  color: #fff4dc;
+}
+.p4-meter span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.p4-meter strong {
+  white-space: nowrap;
+}
+.p4-meter progress {
+  height: 6px;
+  margin: 0;
+  width: 100%;
+  border: none;
+  border-radius: 20px;
+  appearance: none;
+  background: #91e7c639;
+}
+.p4-meter progress::-webkit-progress-bar {
+  background: #91e7c635;
+  border-radius: 20px;
+}
+.p4-meter progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #57ebbc, #ffe883);
+  border-radius: 20px;
+}
+.p4-meter progress::-moz-progress-bar {
+  background: #74ecc6;
+  border-radius: 20px;
+}
+.p3-world .p3-card:has(.p4-meter) {
+  column-gap: 22px;
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+@media (max-width: 760px) {
+  .p3-world .p4-meter {
+    width: 100%;
+    min-width: 0;
+    order: 3;
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+    font-size: 11px;
+  }
+  .p3-world .p4-meter > span,
+  .p3-world .p4-meter > progress {
+    grid-column: 1/-1;
+  }
+  .p3-world .p3-card:has(.p4-meter) {
+    column-gap: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .coastal .tide-drift:nth-child(odd) {
+    display: none;
+  }
+  .coastal .p3-birds {
+    animation: none;
+  }
+}
+
+.p3-art .coastal[data-period='Day'] .coast-lamp {
+  opacity: 0.13;
+}
+
+.p3-art.coastal.still .p3-boat {
+  transform: none;
+}
+.coastal .p3-idle .p3-head {
+  transform-box: view-box;
+}
+.p3-art.coastal .p3-idle .p3-breathe {
+  transform-origin: 0 0;
+}
+@keyframes bay-current {
+  to {
+    stroke-dashoffset: -46;
+  }
+}
+@keyframes bay-spray {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.85, 1);
+  }
+  56% {
+    opacity: 0.94;
+    transform: scale(1.07, 0.82);
+  }
+}
+@keyframes bay-expand {
+  0% {
+    transform: scale(0.83);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.21, 1.36);
+    opacity: 0;
+  }
+}
+@keyframes bay-shine {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateX(-3px);
+  }
+  48% {
+    opacity: 0.78;
+    transform: translateX(2px);
+  }
+}
+@keyframes bay-roll {
+  0%,
+  100% {
+    transform: translateX(-1.5px) rotate(-1.7deg);
+  }
+  50% {
+    transform: translate(1.6px, -1.7px) rotate(1.55deg);
+  }
+}
+.coastal .bay-stream {
+  animation: bay-current 1.28s linear infinite;
+  opacity: 0.72;
+}
+.coastal .bay-spray {
+  animation: bay-spray 1.4s ease-in-out infinite;
+  transform-origin: 0 31px;
+}
+.coastal .bay-splash {
+  animation: bay-expand 2.5s ease-out infinite;
+  transform-origin: 0px 36px;
+}
+.coastal .bay-ring,
+.coastal .bay-mirror {
+  animation: bay-shine 3.9s ease-in-out infinite;
+}
+.coastal .p3-boat {
+  animation-name: bay-roll;
+}
+.coastal .bay-mirror {
+  animation-delay: -1.7s;
+}
+.coastal .bay-splash,
+.coastal .bay-spray,
+.coastal .bay-ring {
+  transform-box: view-box;
+}
+
+.p3-art.coastal:is(.still, .editing) *,
+.p3-mini-stage .leafy-palm {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .p3-art.coastal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

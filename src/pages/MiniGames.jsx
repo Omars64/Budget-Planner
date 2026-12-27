@@ -6,6 +6,7 @@ import { api, jsonBody } from '../lib/api'
 import { startReadPolling } from '../lib/resourcePolicy'
 import IslandArt, { Decoration } from './IslandArt.jsx'
 import './MiniGames.css'
+import GameHub from './games/GameHub'
 import SavingsIsland from './island/SavingsIsland'
 
 const available=(state,key)=>Boolean(state?.flags.mini_games && state.flags[key])
@@ -27,9 +28,9 @@ export default function MiniGames() {
       try{
         const result=await api('/api/explore',{signal:control.signal})
         if(!control.signal.aborted && !lock.current && generation.current===started){setState(result);setError('');if(!available(result,'island'))setSlot(null)}
-      }catch(err){if(!control.signal.aborted && !lock.current && generation.current===started){setState(null);setError(err.message);setSlot(null)}}
+      }catch(err){if(!control.signal.aborted && !lock.current && generation.current===started){setError(err.message);setSlot(null)}}
     }
-    if(navigator.onLine===false)setError('Reconnect to load your island.')
+    if(navigator.onLine===false)setError('Reconnect to load Mini games.')
     const polling=startReadPolling(refresh)
     reload.current=polling.refresh
     return ()=>{control.abort();polling();reload.current=null}
@@ -42,7 +43,7 @@ export default function MiniGames() {
       setState(result)
       if(['place','buy_place','remove','pause'].includes(action))setSlot(null)
       return result
-    }catch(err){setError(err.message);if([403,409].includes(err.status)){setSlot(null);try{setState(await api('/api/explore'))}catch{setState(null)}}}
+    }catch(err){setError(err.message);if([401,403,409].includes(err.status)){setSlot(null);try{setState(await api('/api/explore'))}catch{setState(null)}}}
     finally{lock.current=false;generation.current++;setBusy(false)}
   }
   const flags=state?.flags||{}, progress=state?.progress, opted=state?.opted_in
@@ -52,6 +53,9 @@ export default function MiniGames() {
   const canBuy=entry=>!entry.event_only && rewards && progress?.level>=entry.level && progress.coins>=entry.cost && Object.values(inventory).reduce((a,b)=>a+b,0)<100
   const currentTab=tab
   const showInfo=(value)=>setInfo(value)
+  if (opted && progress && state.games && flags.mini_games) {
+    return <GameHub snapshot={state} mutate={action} busy={busy} error={error} reload={()=>reload.current?.()}/>
+  }
   if (island && opted && progress && state.plots) {
     return <SavingsIsland snapshot={state} mutate={action} busy={busy} error={error} reload={()=>reload.current?.()}/>
   }
@@ -66,13 +70,13 @@ export default function MiniGames() {
     {state&&<>
       <section className="mini-world">
         <div className="mini-world-top">
-          <div><span className="mini-kicker">SOLARA COAST</span><h2>Savings Island</h2><p>Build your own quiet corner of paradise.</p></div>
-          {(!flags.mini_games||!island)&&<span className="mini-unavailable"><LockKeyhole size={15}/>{unavailable}</span>}
+          <div><span className="mini-kicker">SOLARA COAST</span><h2>{flags.life_path||flags.price_guess?'Mini games':'Savings Island'}</h2><p>{[island&&'Savings Island',flags.life_path&&'Life Path',flags.price_guess&&'Price Guess'].filter(Boolean).join(' · ')||'Your virtual progress stays saved.'}</p></div>
+          {(!flags.mini_games||(!island&&!flags.life_path&&!flags.price_guess))&&<span className="mini-unavailable"><LockKeyhole size={15}/>{unavailable}</span>}
         </div>
         <IslandArt placements={island&&opted?placements:{0:'palm',6:'flowers',4:'cottage',2:'lantern'}} catalog={catalog} onPlot={island&&opted&&!busy?setSlot:null}/>
         <div className="mini-world-bottom">
-          {island&&opted?<span>{Object.keys(placements).length} of 9 plots decorated</span>:<span>{(!flags.mini_games||!island)?'Temporarily unavailable · your progress is safe':'Your island starts here'}</span>}
-          {flags.mini_games&&!opted&&(island||rewards||achievements)&&<button className="button primary" disabled={busy} onClick={()=>action('join')}>Start my journey</button>}
+          {island&&opted?<span>{Object.keys(placements).length} of 9 plots decorated</span>:<span>{(!flags.mini_games||(!island&&!flags.life_path&&!flags.price_guess))?'Temporarily unavailable · your progress is safe':'Choose your mini games'}</span>}
+          {flags.mini_games&&!opted&&(island||rewards||achievements||flags.life_path||flags.price_guess)&&<button className="button primary" disabled={busy} onClick={()=>action('join')}>Start my journey</button>}
           {opted&&<button className="button ghost small" onClick={()=>showInfo('pause')}>Manage participation</button>}
         </div>
       </section>
@@ -106,7 +110,7 @@ export default function MiniGames() {
       </div>}
     </Modal>
     <Modal open={!!info} title={{games:'About Mini games',coins:'Virtual coins & XP',shop:'Decorating your island',habits:'Daily habits',achievements:'Achievements',pause:'Your participation'}[info]||'Information'} onClose={()=>setInfo('')}>
-      {info==='games'&&<p>Mini games are optional. Earn virtual rewards from existing financial habits, then decorate Savings Island. This is independent of your wallets and budgets; nothing is lost when you take a break.</p>}
+      {info==='games'&&<p>Mini games are optional. Try six months of fictional choices in Life Path, play Price Guess, or decorate Savings Island. Progress stays in your personal profile. Playing never changes your wallets or budgets.</p>}
       {info==='coins'&&<p>Coins buy island decorations and optional pet outfits. XP unlocks new item levels. Neither has monetary value, is transferable, or changes your real balances. There are no purchases with real money.</p>}
       {info==='shop'&&<p>Tap a plot to place an owned decoration or buy and place one. Replacing or removing an item returns it to inventory. The Money Pet is optional and needs no upkeep.</p>}
       {info==='habits'&&<p>Each habit can be rewarded once per Kuwait calendar day. Record an existing transaction, review a personal budget, or record a genuine goal contribution. Amounts do not change rewards, and there is no penalty for missing a day.</p>}

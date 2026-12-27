@@ -324,6 +324,19 @@ export default function SavingsIsland({ snapshot, mutate, busy, error, reload })
         <span className="p3-overline">Solara Coast</span>
         <h2>Savings Island</h2>
       </div>
+      {s.rewards && (
+        <div className="p4-meter">
+          <span>
+            <b>
+              Next unlock ·{' '}
+              {Object.values(catalog).find((item) => item.level === s.level + 1 && !item.event_only)
+                ?.name || 'Level ' + (s.level + 1)}
+            </b>
+            <strong>{100 - (s.xp % 100)} XP left</strong>
+          </span>
+          <progress value={s.xp % 100} max="100" aria-label={'Level ' + (s.level + 1) + ' progress'} />
+        </div>
+      )}
       <Stats s={s} />
     </div>
   )
