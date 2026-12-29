@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 
 const offlineRoutes = ['Overview','Transactions','Wallets','Upcoming','More','Settings']
 
@@ -28,7 +30,7 @@ const offlineShell = () => {
   writeBundle: { order: 'post', sequential: true, async handler() {
     const files = (await shellFiles(folder)).sort()
     const manifest = JSON.parse(await readFile(resolve(folder, '.vite/manifest.json'), 'utf8'))
-    const onDemand = file => file.startsWith('assets/') || file.startsWith('themes/')
+    const onDemand = file => file.startsWith('assets/') || file.startsWith('themes/') || file.startsWith('tutorials/')
     const essentials = new Set(files.filter(file => file !== 'budgetly-push-sw.js' && !onDemand(file)))
     const visited = new Set()
     function include(key) {
@@ -80,7 +82,17 @@ self.addEventListener('fetch', event => {
 }
 
 export default defineConfig({
-  plugins: [react(), offlineShell()],
+  plugins: [
+    react(),
+    {
+      name: 'budgetly-feature-walkthroughs',
+      apply: 'build',
+      async buildStart() {
+        await promisify(execFile)(process.execPath, [resolve('tutorials/demo/build.mjs')])
+      },
+    },
+    offlineShell(),
+  ],
   build: { manifest: true },
   server: {
     port: 5173,

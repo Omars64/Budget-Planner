@@ -323,3 +323,20 @@ def test_tutorial_completion_is_account_scoped_and_survives_settings_save(setup)
     assert client.get('/api/tutorial').json()['status'] == 'not_started'
     app.dependency_overrides[current_user] = lambda: user
     assert client.get('/api/tutorial').json()['status'] == 'completed'
+
+
+def test_feature_tutorials_are_independent_and_completion_survives_delayed_skip(setup):
+    client, db, user, _ = setup
+    path = '/api/tutorial/features/debt'
+    assert client.get(path).json() == {'status': 'not_started'}
+    assert client.put(path, json={'status': 'skipped'}).json() == {'status': 'skipped'}
+    assert client.put(path, json={'status': 'completed'}).json() == {'status': 'completed'}
+    assert client.put(path, json={'status': 'skipped'}).json() == {'status': 'completed'}
+    assert client.get('/api/tutorial/features/pet').json() == {'status': 'not_started'}
+    assert client.get('/api/tutorial').json() == {'status': 'not_started'}
+    assert client.put('/api/tutorial/features/unknown', json={'status': 'completed'}).status_code == 422
+    other = User(username='New', email='guide-other@example.test', password_hash='unused')
+    db.add(other)
+    db.commit()
+    app.dependency_overrides[current_user] = lambda: other
+    assert client.get(path).json() == {'status': 'not_started'}

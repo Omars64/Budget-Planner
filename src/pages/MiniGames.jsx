@@ -1,3 +1,4 @@
+import FeatureTutorial from '../components/FeatureTutorial'
 import { useEffect, useRef, useState } from 'react'
 import { Coins, Info, LockKeyhole, Plus, RefreshCw, Star, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -61,6 +62,7 @@ export default function MiniGames() {
   }
   return <div className="everyday-page mini-games stack gap-24">
     <section className="mini-intro">
+      {flags.mini_games && <FeatureTutorial guide="games"/>}
       <button className="button ghost small" aria-label="About Mini games" onClick={()=>showInfo('games')}><Info size={18}/> How it works</button>
       <button className="icon-button" aria-label="Refresh mini games" onClick={()=>reload.current?.()} disabled={busy}><RefreshCw size={18}/></button>
     </section>

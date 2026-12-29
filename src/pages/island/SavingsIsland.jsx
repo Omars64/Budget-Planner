@@ -1,3 +1,4 @@
+import FeatureTutorial from '../../components/FeatureTutorial'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -343,7 +344,8 @@ export default function SavingsIsland({ snapshot, mutate, busy, error, reload })
   function closet() {
     return (
       <div className="p3-closet">
-        <div className="p3-preview-character">
+        <FeatureTutorial guide="pet"/>
+              <div className="p3-preview-character">
           <Face size={130} color={s.avatar} look={s.outfit} />
           <div>
             <b>{s.name}</b>

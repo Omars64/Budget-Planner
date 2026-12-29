@@ -1,3 +1,4 @@
+import FeatureTutorial from '../../components/FeatureTutorial'
 import React, { useState, useLayoutEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAppMotion } from '../../lib/appMotion'
@@ -1112,7 +1113,7 @@ export default function GameHub({ snapshot, mutate, busy, error, reload }) {
   if (mode === 'island')
     return (
       <>
-        <div className="g4">{toolbar}</div>
+        <div className="g4">{toolbar}<FeatureTutorial guide="island"/></div>
         <SavingsIsland snapshot={snapshot} mutate={mutate} busy={busy} error={error} reload={reload} />
       </>
     )
@@ -1128,6 +1129,7 @@ export default function GameHub({ snapshot, mutate, busy, error, reload }) {
     <>
       <div className={'g4 ' + (motion !== 'full' || s.reduce ? 'g-slow' : '')}>
         {mode !== 'lobby' && toolbar}
+        <FeatureTutorial guide={({lobby:'games',life:'life',guess:'price',pack:'price',practice:'price'})[mode]}/>
         {notice}
         <div className="g-stage" key={mode + stageKey} aria-busy={busy}>
           <fieldset disabled={busy} className="game-content">

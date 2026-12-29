@@ -50,7 +50,7 @@ function waitForTarget(step, signal) {
   })
 }
 
-export default function AppTutorial({ request }) {
+export default function AppTutorial({ request, autoOffer = true }) {
   const { user, notify, activeSpace, canAdd, canManage } = useApp()
   const navigate = useNavigate()
   const [welcome, setWelcome] = useState(false)
@@ -73,6 +73,7 @@ export default function AppTutorial({ request }) {
   }
 
   useEffect(() => {
+    if (!autoOffer || opened.current) return
     let cancelled = false
     api('/api/tutorial').then(({ status }) => {
       let local
@@ -83,7 +84,7 @@ export default function AppTutorial({ request }) {
       }
     }).catch(() => {})
     return () => { cancelled = true }
-  }, [cacheKey])
+  }, [cacheKey, autoOffer])
 
   useEffect(() => {
     if (!request) return

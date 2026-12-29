@@ -9,6 +9,8 @@ import SpaceSwitcher from './SpaceSwitcher'
 import BrandLogo from './BrandLogo'
 import { Capacitor } from '@capacitor/core'
 import { Compass } from 'lucide-react'
+import FeatureTutorial from './FeatureTutorial'
+import { useTutorialSync } from '../lib/featureTutorials'
 import AppTutorial from './AppTutorial'
 import ScrollMemory from './ScrollMemory'
 import Milestone from './Milestone'
@@ -117,6 +119,10 @@ export default function AppShell({ children }) {
   const visibleNav = user?.role === 'admin' ? [...pages, ['/admin', 'Admin', ShieldCheck, 'Account']] : pages
   const orderedNav = [...visibleNav].sort((a,b) => { const ia=preferences.navOrder.indexOf(a[0]), ib=preferences.navOrder.indexOf(b[0]); return ia < 0 || ib < 0 ? 0 : ia-ib })
   const matchingNav = orderedNav.filter(([, label]) => label.toLowerCase().includes(navSearch.trim().toLowerCase()))
+  useTutorialSync(isGuest ? null : user?.id)
+  const featureGuide = debtRouteActive && !activeSpace ? 'debt' :
+    location.pathname === '/spending-map' ? 'map' :
+    !activeSpace && ({'/money-wrapped':'wrapped','/seasonal-events':'events'}[location.pathname])
   const isOverview = location.pathname === '/'
   const isLedger = ['/transactions', '/shared-transactions'].includes(location.pathname)
   const isUpcoming = location.pathname === '/upcoming'
@@ -204,6 +210,7 @@ export default function AppShell({ children }) {
           <div>{isDebt ? <h1>{debtTitle}</h1> : <h2>{isOverview ? overviewTitle : selectedPage?.[1] || 'Budgetly'}</h2>}{subtitle && <p className="eyebrow">{subtitle}</p>}</div>
         </div>}
         <div className="button-row top-actions" ref={setPageActions}>
+          {featureGuide && !isGuest && <FeatureTutorial guide={featureGuide} readOnly={Boolean(debtLocation?.id) && !['owner','edit'].includes(preview || debtSpace?.role)}/>}
           {isOverview && !isGuest && <button className="button ghost tutorial-button" data-tour="tutorial" title="Tutorial" aria-label="Tutorial" onClick={() => setTutorialRequest(value => value + 1)}><Compass size={18}/><span>Tutorial</span></button>}
           {isWallets && !walletDetail && canAdd !== false && <button type="button" className="button primary palette-header-action" data-tour="add-wallet" onClick={() => window.dispatchEvent(new Event('budgetly:add-wallet'))}><Plus size={17}/>Add wallet</button>}
         </div>
@@ -246,6 +253,6 @@ export default function AppShell({ children }) {
     </Modal>
     <TransactionModal open={txModal} onClose={() => setTxModal(false)} onSaved={(saved, scheduled) => { setTxModal(false); if (scheduled || isGuest || !isLedger) refresh(); notify(saved.queued ? 'Saved on this device. Will sync when connected.' : scheduled ? 'Transaction scheduled' : 'Transaction saved') }} />
     <SupportPrompt key={user?.id} userId={user?.id} guest={isGuest} popupEnabled={settings.support_popup_enabled === true} suppressed={isDebt || notificationsOpen || keyboardOpen || txModal}/>
-    {!isGuest && <><AppTutorial request={tutorialRequest}/><Milestone/></>}
+    {!isGuest && <><AppTutorial request={tutorialRequest} autoOffer={isOverview}/><Milestone/></>}
   </div>
 }

@@ -1,5 +1,5 @@
 import SeasonalAtmosphere from './components/SeasonalAtmosphere'
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, RefreshCw } from 'lucide-react'
@@ -7,6 +7,7 @@ import { api, auth, expireSession, flushOfflineTransactions, jsonBody, sessionEx
 import { startReadPolling, startResourcePolicySession } from './lib/resourcePolicy'
 import {installMoneyInputDefaults} from './lib/moneyInputs'
 import { rememberOfflineSession, restoreOfflineSession, setOfflineUser } from './lib/offlineSync'
+import { AppContext } from './lib/appContext'
 import AppShell from './components/AppShell'
 import RouteMotion from './components/RouteMotion'
 import './spaces.css'
@@ -64,8 +65,7 @@ import GuestImport from './components/GuestImport'
 import WelcomeScreen from './components/WelcomeScreen'
 const GuestSettings = lazy(() => import('./pages/GuestSettings'))
 
-const AppContext = createContext(null)
-export const useApp = () => useContext(AppContext)
+export { useApp } from './lib/appContext'
 
 export function LoginScreen({ onLogin, onGuest, returningGuest = false, initialMode = 'login', embedded = false, onBusyChange }) {
   const [enteringGuest, setEnteringGuest] = useState(false)

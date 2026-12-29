@@ -1,3 +1,4 @@
+import FeatureTutorial from '../components/FeatureTutorial'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -16,6 +17,7 @@ export default function AfterHours() {
   const [counts,setCounts] = useState([null,null])
   const [retry,setRetry] = useState(0)
   const [failed,setFailed] = useState(false)
+  const [tutorialSlot,setTutorialSlot] = useState(null)
   useEffect(()=>{
     const controller=new AbortController(), options={signal:controller.signal}
     Promise.all([api('/api/transactions?scope=personal&category_id=0&tx_type=expense&exclude_opening=true&limit=1',options),api('/api/debt-workspace',options)]).then(([entries,debts])=>{
@@ -48,5 +50,5 @@ export default function AfterHours() {
     }
     window.addEventListener('message',handle);return ()=>window.removeEventListener('message',handle)
   },[navigate])
-  return createPortal(<section className="after-hours-stage" style={{position:'fixed',inset:0,zIndex:10000,background:'#180f20',display:'flex',flexDirection:'column',paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}}>{failed&&<p role="alert">Station activity could not refresh. <button onClick={()=>setRetry(n=>n+1)}>Retry</button></p>}<iframe ref={frame} title="After Hours Miami radio and district customization" onLoad={sync} srcDoc={frameTemplate.replace('ACCOUNT_ID',encodeURIComponent(user.id)).replace('STUDIO_BASE',new URL(import.meta.env.BASE_URL+'after-hours/',document.baseURI).href)} style={{width:'100%',flex:1,minHeight:0,border:0}}/></section>,document.body)
+  return createPortal(<section className="after-hours-stage" style={{position:'fixed',inset:0,zIndex:10000,background:'#180f20',display:'flex',flexDirection:'column',paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}}>{tutorialSlot && createPortal(<FeatureTutorial guide="hours"/>,tutorialSlot)}{failed&&<p role="alert">Station activity could not refresh. <button onClick={()=>setRetry(n=>n+1)}>Retry</button></p>}<iframe ref={frame} title="After Hours Miami radio and district customization" onLoad={()=>{setTutorialSlot(frame.current?.contentDocument?.querySelector('header .buttons'));sync()}} srcDoc={frameTemplate.replace('ACCOUNT_ID',encodeURIComponent(user.id)).replace('STUDIO_BASE',new URL(import.meta.env.BASE_URL+'after-hours/',document.baseURI).href)} style={{width:'100%',flex:1,minHeight:0,border:0}}/></section>,document.body)
 }
